@@ -9,10 +9,15 @@ import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import { nutzeTestDrive, nutzeTestKalender, starteAbgleichDienst } from './db/abgleichDienst';
 import { verarbeiteRueckkehr } from './db/anmeldung';
+import { notiereFehler } from './db/fehlerprotokoll';
 import { ladeAlles } from './db/speicher';
 import { GOOGLE_CLIENT_ID } from './konfig';
 import { ladeFehlerText } from './logik/speicherfehler';
 import { App } from './ui/App';
+
+// Unerwartete Fehler für den Diagnose-Bericht festhalten (Einstellungen → Diagnose, ohne Notizinhalt).
+window.addEventListener('error', (e) => notiereFehler('Unerwartet', e.error ?? e.message));
+window.addEventListener('unhandledrejection', (e) => notiereFehler('Unerwartet', e.reason));
 
 // Kommt die Seite gerade von der Google-Anmeldung zurück? Dann die Antwort auswerten,
 // bevor die App startet (sie steht hinter dem „#“ der Adresse und wird sofort entfernt).
@@ -67,10 +72,14 @@ wurzel.render(
 ladeAlles().then(
   () =>
     // Ein Fehler beim Start des Abgleichs darf die App nicht verdecken: Die Daten sind ja geladen.
-    starteAbgleichDienst().catch((fehler) => console.error('Abgleich konnte nicht starten:', fehler)),
+    starteAbgleichDienst().catch((fehler) => {
+      console.error('Abgleich konnte nicht starten:', fehler);
+      notiereFehler('Abgleich-Start', fehler);
+    }),
   (fehler) => {
     // Ohne geladene Daten startet weder die Oberfläche noch der Abgleich – so wird nichts überschrieben.
     console.error(fehler);
+    notiereFehler('Laden beim Start', fehler);
     wurzel.render(
       <main className="seite ladefehler" role="alert">
         <h1>Gedankenwelt</h1>

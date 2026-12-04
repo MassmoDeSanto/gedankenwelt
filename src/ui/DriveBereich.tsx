@@ -30,6 +30,7 @@ import { useZustand } from '../db/speicher';
 import { vorWieLange } from './AbgleichSymbol';
 import { BestaetigungsDialog } from './Bausteine';
 import { mehrzahl } from '../logik/mehrzahl';
+import { merkeSelbsttest } from '../db/fehlerprotokoll';
 
 function uhrzeit(ms: number): string {
   return new Date(ms).toLocaleTimeString('de-DE');
@@ -45,16 +46,24 @@ function istInstalliert(): boolean {
 
 async function pruefeDrive(): Promise<string> {
   const token = gueltigesToken();
-  if (!token) return 'Kein gültiger Zugang – bitte zuerst anmelden.';
+  if (!token) {
+    merkeSelbsttest('drive', false, 'kein gültiger Zugang');
+    return 'Kein gültiger Zugang – bitte zuerst anmelden.';
+  }
   try {
     const antwort = await fetch(
       'https://www.googleapis.com/drive/v3/files?pageSize=100&fields=files(id)&q=trashed%3Dfalse',
       { headers: { Authorization: `Bearer ${token}` } },
     );
-    if (!antwort.ok) return `Drive antwortet mit Fehler ${antwort.status}.`;
+    if (!antwort.ok) {
+      merkeSelbsttest('drive', false, `Drive antwortet mit Fehler ${antwort.status}`);
+      return `Drive antwortet mit Fehler ${antwort.status}.`;
+    }
     const daten = (await antwort.json()) as { files?: unknown[] };
+    merkeSelbsttest('drive', true);
     return `Drive-Zugriff klappt. Die App sieht ${daten.files?.length ?? 0} eigene Dateien.`;
   } catch {
+    merkeSelbsttest('drive', false, 'Drive nicht erreichbar');
     return 'Drive ist nicht erreichbar (kein Netz?).';
   }
 }

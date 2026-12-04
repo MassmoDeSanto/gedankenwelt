@@ -52,6 +52,7 @@ import {
   sichereVorErsetzen,
   uebernimmAbgleich,
 } from './speicher';
+import { merkeSelbsttest, notiereFehler } from './fehlerprotokoll';
 
 const VERBUNDEN = 'gedankenwelt.drive.verbunden';
 const NACH_AENDERUNG_MS = 4_000;
@@ -205,6 +206,7 @@ let bereit = false;
 
 function meldeFehler(fehler: unknown): void {
   console.error('Abgleich-Daten konnten nicht gespeichert werden:', fehler);
+  notiereFehler('Abgleich-Daten speichern', fehler);
 }
 
 const geraet: Geraet = {
@@ -379,12 +381,15 @@ export async function gleicheAb(anlass: Anlass = 'hand', kalenderAufraeumen = fa
   } catch (fehler) {
     if (fehler instanceof KeineVerbindung) zeige('offline');
     else if (fehler instanceof NichtAngemeldet) await erneuereAnmeldung(anlass);
-    else if (fehler instanceof FormatZuNeu) zeige('fehler', `${fehler.message} Deine Daten auf diesem Gerät sind sicher.`);
-    else if (fehler instanceof VersionsKonflikt) {
+    else if (fehler instanceof FormatZuNeu) {
+      notiereFehler('Abgleich', fehler);
+      zeige('fehler', `${fehler.message} Deine Daten auf diesem Gerät sind sicher.`);
+    } else if (fehler instanceof VersionsKonflikt) {
       zeige('ausstehend', 'Google Drive wurde gleichzeitig von einem anderen Gerät geändert. Der Abgleich wird gleich wiederholt.');
       nochmal = true;
     } else {
       console.error('Abgleich fehlgeschlagen:', fehler);
+      notiereFehler('Abgleich', fehler);
       const text = fehler instanceof Error ? fehler.message : 'Unbekannter Fehler.';
       zeige('fehler', `Der Abgleich hat nicht geklappt: ${text} Deine Daten auf diesem Gerät sind sicher; es wird später erneut versucht.`);
     }
@@ -411,6 +416,7 @@ async function versucheKalender(verwaisteAufraeumen: boolean): Promise<boolean> 
     // Kein Netz oder abgelaufene Anmeldung betreffen die ganze Runde: nach oben weitergeben.
     if (fehler instanceof KeineVerbindung || fehler instanceof NichtAngemeldet) throw fehler;
     console.error('Kalender-Abgleich fehlgeschlagen:', fehler);
+    notiereFehler('Kalender', fehler);
     const text = fehler instanceof Error ? fehler.message : 'Unbekannter Fehler.';
     setze(status.zustand, status.meldung, { kalenderHinweis: text });
     // Fehlt nur die Berechtigung auf diesem Gerät, bleibt die Warteschlange nicht ewig stehen.
@@ -685,10 +691,12 @@ export async function kalenderSelbsttest(melde: (zeile: string) => void): Promis
     if (!istKalenderSimuliert()) {
       if (!istVerbunden()) {
         melde('Nicht möglich: Google ist auf diesem Gerät noch nicht verbunden.');
+        merkeSelbsttest('kalender', false, 'Vorbereitung: nicht verbunden');
         return false;
       }
       if (!hatBerechtigung(KALENDER_SCOPE)) {
         melde('Nicht möglich: Die Kalender-Berechtigung fehlt noch. Tippe zuerst auf „Erinnerungen einschalten“.');
+        merkeSelbsttest('kalender', false, 'Vorbereitung: Kalender-Berechtigung fehlt');
         return false;
       }
     } else {
@@ -729,9 +737,12 @@ export async function kalenderSelbsttest(melde: (zeile: string) => void): Promis
     melde('5. Der Testtermin wurde wieder gelöscht.');
 
     melde('Alles in Ordnung: Die App kann den Kalender anlegen und Termine erstellen, ändern und löschen.');
+    merkeSelbsttest('kalender', true);
     return true;
   } catch (fehler) {
     melde(`Fehlgeschlagen beim Schritt „${schritt}“: ${fehlertext(fehler)}`);
+    merkeSelbsttest('kalender', false, schritt);
+    notiereFehler('Kalender-Selbsttest', fehler);
     return false;
   }
 }

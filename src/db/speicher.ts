@@ -32,6 +32,7 @@ import {
   type VerlaufEintrag,
 } from '../modell/typen';
 import { db } from './db';
+import { notiereFehler } from './fehlerprotokoll';
 
 export interface Zustand {
   geladen: boolean;
@@ -128,6 +129,7 @@ export function useSpeicherProblem(): string | null {
 
 function meldeFehler(fehler: unknown): void {
   console.error('Speichern in der Browser-Datenbank ist fehlgeschlagen:', fehler);
+  notiereFehler('Speichern', fehler);
   setzeSpeicherProblem(schreibFehlerText(fehler));
 }
 

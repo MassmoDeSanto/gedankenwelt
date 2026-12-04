@@ -40,9 +40,19 @@ function sicherheitsRegeln(): Plugin {
   };
 }
 
+/**
+ * Versionsstand für den Diagnose-Bericht: Bauzeitpunkt (UTC) und, beim Bauen bei GitHub, die
+ * Commit-Kennung. So ist erkennbar, welche Fassung der App auf einem Gerät läuft.
+ */
+const COMMIT = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.GITHUB_SHA;
+const APP_STAND = `${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC${COMMIT ? ` · ${COMMIT.slice(0, 7)}` : ''}`;
+
 // Vite ist das Werkzeug, das die App im Entwicklungsmodus startet und für die
 // Veröffentlichung zu wenigen kleinen Dateien zusammenbaut.
 export default defineConfig({
+  define: {
+    __APP_STAND__: JSON.stringify(APP_STAND),
+  },
   // Relative Pfade, damit die App später auch in einem Unterordner läuft (GitHub Pages).
   base: './',
   plugins: [

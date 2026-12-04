@@ -5,6 +5,7 @@ import { useAbgleichStatus } from '../db/abgleichDienst';
 import { useZustand } from '../db/speicher';
 import { ladeZipHerunter } from './download';
 import { BestaetigungsDialog, Kopfzeile, Segment } from './Bausteine';
+import { DiagnoseBereich } from './DiagnoseBereich';
 import { DriveBereich } from './DriveBereich';
 import { ErinnerungenBereich } from './ErinnerungenBereich';
 import { ImportBereich } from './ImportBereich';
@@ -139,6 +140,8 @@ export function Einstellungen() {
           </p>
         )}
       </section>
+
+      <DiagnoseBereich />
 
       <p className="hinweis klein mitte">
         {verbunden

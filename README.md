@@ -1038,7 +1038,7 @@ Auftrag: `~/Downloads/PHASE-6.md`. Was daran überholt ist, steht in `CLAUDE.md`
   - Wird das Nutzungslimit knapp: B1 = Schritte 1–4, B2 = Schritt 5 in einem neuen Chat.
 - **Etappe C – §4 Leistung, §6 Einrichtungstag, §7 Aufräumen, §8 Zusammenfassung** (begonnen 4. Dez 2026). Plan in fünf Schritten:
   - [x] C1. Leistung gemessen, Engpass beim Tippen in großen Listen behoben (siehe „Etappe C: Ergebnisse“)
-  - [ ] C2. Diagnose-Bericht (Einstellungen → Diagnose, Knopf „Bericht kopieren“, ohne Notizinhalt)
+  - [x] C2. Diagnose-Bericht (Einstellungen → Diagnose, Knopf „Bericht kopieren“, ohne Notizinhalt), 4. Dez 2026
   - [ ] C3. Anleitung für den Einrichtungstag (Abschnitt 9 umbauen) und Prüfliste zum Abhaken
   - [ ] C4. Aufräumen: toter Code, Kommentare, README, `KONZEPT.md` (Abschnitt 6 → „Planer“, nur nach Rückfrage)
   - [ ] C5. Zusammenfassung von Phase 6
@@ -1216,6 +1216,28 @@ Auftrag: `~/Downloads/PHASE-6.md`. Was daran überholt ist, steht in `CLAUDE.md`
 *Bewusst nicht geändert*
 - Eine Liste mit 2.000 Notizen braucht zum Öffnen etwa 0,75 s, weil alle Notizen auf einmal gezeichnet werden. Schneller ginge es nur, wenn bloß der sichtbare Teil gezeichnet würde („Virtualisierung“). Das wäre ein großer Umbau mit Risiken für Cursor, Ziehen und Sprünge aus der Suche. Bei normalen Listengrößen (unter 200 Notizen) ist das Öffnen unter 0,1 s. Darum nicht gemacht.
 - Die Abgleich-Runde ohne Änderung blockiert die App mit 20.000 Notizen einmal für etwa 0,2 s (gemessen in der Entwicklungsversion, die gebaute ist schneller). Alle 2 Minuten ist das vertretbar.
+
+**Diagnose-Bericht** (4. Dez 2026, PHASE-6.md Abschnitt 6)
+
+*Bedienung:* Einstellungen → ganz unten **Diagnose** → **Bericht kopieren**. Der Bericht landet in der Zwischenablage und steht zum Nachlesen auch auf der Seite. Wenn am Einrichtungstag etwas hakt: Bericht kopieren und in den Chat mit Claude einfügen.
+
+*Was drinsteht:*
+- App: Versionsstand (Bauzeitpunkt, bei GitHub dazu die Commit-Kennung), Entwicklungs- oder veröffentlichte Version
+- Gerät: Browser, als App installiert ja/nein, online, Offline-Betrieb bereit, Sprache, Zeitzone
+- Speicher: dauerhaft erlaubt, belegt/frei, **Anzahl** Notizen, Aufgaben, Listen, Tagebuchtage, Papierkorb
+- Anmeldung: Status, Konto bekannt ja/nein, Schlüssel gültig bis, Berechtigung Drive/Kalender
+- Abgleich: Zustand und Meldung, letzter Abgleich, Länge der Warteschlange, beschädigte Dateien ja/nein, Erinnerungen, Hinweis zum Kalender, Testbetrieb
+- Selbsttests: letztes Ergebnis von „Drive-Zugriff prüfen“ und „Kalender-Selbsttest“ (mit fehlgeschlagenem Schritt)
+- Die letzten 20 Fehlermeldungen (neueste zuerst) und das Anmelde-Protokoll
+
+*Was nie drinsteht:* Notiz- und Tagebuchtexte, Listen- und Dateinamen, die E-Mail-Adresse, Zugangsschlüssel.
+- Der Bericht bekommt gar keine Notizen, nur Anzahlen (`src/db/diagnoseDaten.ts`).
+- Alle freien Texte laufen durch `bereinige` (`src/logik/diagnose.ts`): E-Mail-Adressen, Google-Schlüssel, Text in Anführungszeichen (dort stehen in Meldungen Listen- und Dateinamen) und Pfade zu `.md`-Dateien werden ersetzt, lange Texte gekürzt. Der Hinweis auf beschädigte Drive-Dateien nennt Dateinamen und erscheint darum nur als „ja/nein“.
+- Tests: `src/logik/diagnose.test.ts` (erfundene private Angaben in jedem freien Feld, keine davon im Bericht) und `e2e/diagnose.spec.ts` (Notiz schreiben, Bericht kopieren, Zwischenablage enthält die Notiz nicht).
+
+*Fehlerprotokoll* (`src/db/fehlerprotokoll.ts`): Die App merkt sich die letzten 20 Fehler im `localStorage` dieses Geräts, schon bereinigt. Quellen: Speichern in der Browser-Datenbank, Abgleich, Kalender, Start der App, Kalender-Selbsttest und unerwartete Fehler. Derselbe Fehler innerhalb einer Minute zählt nur einmal. Nach dem Kopieren lässt sich die Liste mit „… Fehlermeldungen vergessen“ leeren.
+
+*Kopieren:* Erst über die Zwischenablage-Schnittstelle der Browser. Verweigert der Browser sie (so in der Vorschau der Claude-App), nimmt die App den älteren Kopierbefehl. Klappt beides nicht, sagt die Meldung, dass man den Bericht von Hand markieren soll. Am echten iPhone noch nicht geprüft (gehört zum Einrichtungstag).
 
 ## 16. Wünsche aus dem Alltag (ab 4. Dez 2026)
 
