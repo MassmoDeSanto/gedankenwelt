@@ -2,8 +2,9 @@
  * Sammelansicht „Alle Aufgaben“ im Design „Planer“: oben Filter-Chips (Alle, Überfällig, Heute,
  * In Arbeit, Hoch), darunter die offenen Aufgaben als Zweier-Raster nach Monaten wie in einem Taschenkalender,
  * Aufgaben ohne Datum am Ende. Der Filter steht in der Adresse (#/aufgaben/heute).
+ * Darunter Chips je Liste (nur auf dieser Seite gemerkt) und „Neu“, das das Eingabe-Blatt öffnet.
  */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useZustand } from '../db/speicher';
 import {
   AUFGABEN_FILTER,
@@ -14,10 +15,12 @@ import {
 } from '../logik/aufgaben';
 import { herkunftText } from '../logik/tagebuch';
 import { lokalesDatum } from '../logik/zeit';
+import { AufgabenBlatt } from './AufgabenBlatt';
 import { Kopfzeile, klassen } from './Bausteine';
 import { adresse } from './router';
 import { AufgabenZeile } from './Start';
-import { Flagge } from './Symbole';
+import { Flagge, Plus } from './Symbole';
+import { EINGANG_ID } from '../modell/typen';
 
 const CHIP_TEXT: Record<AufgabenFilter, string> = {
   alle: 'Alle',
@@ -30,7 +33,21 @@ const CHIP_TEXT: Record<AufgabenFilter, string> = {
 export function AufgabenSeite({ filter }: { filter: AufgabenFilter }) {
   const z = useZustand();
   const heute = lokalesDatum();
-  const offen = useMemo(() => offeneAufgaben(z.notizen.values()), [z]);
+  const alleOffenen = useMemo(() => offeneAufgaben(z.notizen.values()), [z]);
+  const [liste, setListe] = useState<string | null>(null);
+  const [neu, setNeu] = useState(false);
+
+  // Listen, in denen offene Aufgaben liegen (Variante 1: Liste = Kategorie), nach Name sortiert
+  const listen = useMemo(() => {
+    const zaehler = new Map<string, number>();
+    for (const n of alleOffenen) zaehler.set(n.liste_id, (zaehler.get(n.liste_id) ?? 0) + 1);
+    return [...zaehler]
+      .map(([id, anzahl]) => ({ id, anzahl, name: z.listen.get(id)?.name ?? '?' }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  }, [alleOffenen, z]);
+  const gewaehlt = liste !== null && listen.some((l) => l.id === liste) ? liste : null;
+
+  const offen = gewaehlt ? alleOffenen.filter((n) => n.liste_id === gewaehlt) : alleOffenen;
   const anzahl = (f: AufgabenFilter) => offen.filter((n) => passtZuFilter(n, f, heute)).length;
   const gruppen = gruppiereNachMonat(
     offen.filter((n) => passtZuFilter(n, filter, heute)),
@@ -39,7 +56,30 @@ export function AufgabenSeite({ filter }: { filter: AufgabenFilter }) {
 
   return (
     <div className="seite">
-      <Kopfzeile zurueck={{ seite: 'start' }} titel={<h1>Aufgaben</h1>} />
+      <Kopfzeile
+        zurueck={{ seite: 'start' }}
+        titel={<h1>Aufgaben</h1>}
+        rechts={
+          <button className="knopf mit-symbol" aria-haspopup="dialog" onClick={() => setNeu(true)}>
+            <Plus /> Neu
+          </button>
+        }
+      />
+      {neu && <AufgabenBlatt liste_id={gewaehlt ?? EINGANG_ID} onSchliessen={() => setNeu(false)} />}
+      {listen.length > 1 && (
+        <nav className="filterchips listenchips" aria-label="Nach Liste filtern">
+          {listen.map((l) => (
+            <button
+              key={l.id}
+              className={klassen('filterchip', l.id === gewaehlt && 'an')}
+              aria-pressed={l.id === gewaehlt}
+              onClick={() => setListe(l.id === gewaehlt ? null : l.id)}
+            >
+              {l.name} <span className="anzahl">{l.anzahl}</span>
+            </button>
+          ))}
+        </nav>
+      )}
       {offen.length > 0 && (
         <nav className="filterchips" aria-label="Aufgaben filtern">
           {AUFGABEN_FILTER.map((f) => {

@@ -10,12 +10,14 @@ import { EingabeDialog, Kopfzeile } from './Bausteine';
 import { adresse, gehe } from './router';
 import { Plus } from './Symbole';
 
-/** Zählt je Liste die aktiven Notizen – einschließlich aller Unterlisten. */
+/** Zählt je Liste die aktiven Notizen ohne To-dos – einschließlich aller Unterlisten. */
 export function useNotizAnzahl(): (liste_id: string) => number {
   const z = useZustand();
   return useMemo(() => {
     const direkt = new Map<string, number>();
-    for (const n of z.notizen.values()) if (!n.geloescht) direkt.set(n.liste_id, (direkt.get(n.liste_id) ?? 0) + 1);
+    for (const n of z.notizen.values()) {
+      if (!n.geloescht && !n.aufgabe) direkt.set(n.liste_id, (direkt.get(n.liste_id) ?? 0) + 1);
+    }
     const gesamt = new Map<string, number>();
     return (liste_id: string) => {
       let summe = gesamt.get(liste_id);

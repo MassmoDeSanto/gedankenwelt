@@ -159,7 +159,7 @@ const EINHEIT: Record<Grundart, [string, string]> = {
 };
 
 /** „Benutzerdefiniert…“: alle Regeln aus Abschnitt 2 des Auftrags. */
-function WiederholungDialog({
+export function WiederholungDialog({
   start,
   bezug,
   onFertig,

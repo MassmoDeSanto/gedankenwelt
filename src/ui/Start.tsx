@@ -1,6 +1,6 @@
 /** Startseite: Datum, Suche, Gedanke des Tages, To-dos, großer Gedankenwelt-Knopf. */
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { erstelleNotizen, gedankeDesTages } from '../db/aktionen';
+import { gedankeDesTages } from '../db/aktionen';
 import { suchindex, useZustand } from '../db/speicher';
 import {
   abstandText,
@@ -22,7 +22,8 @@ import {
 import { LEERER_FILTER, filterAktiv, type SuchFilter, type Treffer } from '../logik/suche';
 import { tagHaeufigkeit } from '../logik/tags';
 import { faelligUhrzeit, formatFaellig, formatKopfdatum, formatStempel, lokalJetzt, lokalesDatum } from '../logik/zeit';
-import { EINGANG_ID, TAGEBUCH_ID, type Notiz } from '../modell/typen';
+import { TAGEBUCH_ID, type Notiz } from '../modell/typen';
+import { AufgabenBlatt } from './AufgabenBlatt';
 import { AbgleichSymbol } from './AbgleichSymbol';
 import { Segment, klassen, useListenBaum } from './Bausteine';
 import { WiederholungsHinweis } from './FaelligAnzeige';
@@ -224,14 +225,26 @@ function FilterLeiste({ filter, setFilter }: { filter: SuchFilter; setFilter: (f
 function Trefferliste({ treffer }: { treffer: Treffer[] }) {
   const z = useZustand();
   const heute = lokalesDatum();
+  const [blatt, setBlatt] = useState<Notiz | null>(null);
   if (treffer.length === 0) return <p className="hinweis leer">Nichts gefunden.</p>;
   return (
     <div className="trefferliste">
+      {blatt && <AufgabenBlatt notiz={blatt} onSchliessen={() => setBlatt(null)} />}
       <div className="etikett">
         {treffer.length === 60 ? 'Die ersten 60 Treffer' : `${treffer.length} Treffer`}
       </div>
       {treffer.map(({ notiz, terme }) => (
-        <a key={notiz.id} className="treffer" href={adresse({ seite: 'liste', id: notiz.liste_id, notiz: notiz.id })}>
+        <a
+          key={notiz.id}
+          className="treffer"
+          href={adresse({ seite: 'liste', id: notiz.liste_id, notiz: notiz.id })}
+          onClick={(e) => {
+            // To-dos stehen nicht in der Gedankenwelt: Ein Treffer öffnet das Eingabe-Blatt.
+            if (!notiz.aufgabe) return;
+            e.preventDefault();
+            setBlatt(notiz);
+          }}
+        >
           <div className="treffer-zeile">
             {notiz.aufgabe && <span className={klassen('minikasten', notiz.aufgabe.erledigt && 'an')} />}
             <div className={klassen('treffer-text', notiz.aufgabe?.erledigt && 'erledigt')}>
@@ -308,6 +321,7 @@ export function AufgabenZeile({ notiz, heute, herkunft }: { notiz: Notiz; heute:
   const blatt = faellig ? kalenderblatt(faellig, heute) : null;
   const uhrzeit = faellig ? faelligUhrzeit(faellig) : null;
   const woher = herkunft ?? z.listen.get(notiz.liste_id)?.name;
+  const [blattOffen, setBlattOffen] = useState(false);
   return (
     <div className={klassen('aufgabenkachel', `stufe-${dringlichkeitsstufe(faellig, heute)}`, !blatt && 'ohne-blatt')}>
       {faellig && blatt && (
@@ -316,9 +330,10 @@ export function AufgabenZeile({ notiz, heute, herkunft }: { notiz: Notiz; heute:
           <span className="blatt-zahl">{blatt.zahl}</span>
         </span>
       )}
-      <a className="aufgabentext" href={adresse({ seite: 'liste', id: notiz.liste_id, notiz: notiz.id })}>
+      <button className="aufgabentext" aria-haspopup="dialog" onClick={() => setBlattOffen(true)}>
         <MarkdownAnzeige text={notiz.text} einzeilig ohneLinks />
-      </a>
+      </button>
+      {blattOffen && <AufgabenBlatt notiz={notiz} onSchliessen={() => setBlattOffen(false)} />}
       <button
         className="kaestchen"
         role="checkbox"
@@ -348,12 +363,7 @@ function TodoBox() {
   const heute = lokalesDatum();
   const offen = useMemo(() => offeneAufgaben(z.notizen.values()), [z]);
   const gruppen = gruppiereAufgaben(offen, heute);
-  const [neu, setNeu] = useState<string | null>(null);
-
-  const lege = () => {
-    if (neu?.trim()) erstelleNotizen(EINGANG_ID, neu.replace(/\n+/g, ' '), { alsAufgabe: true });
-    setNeu('');
-  };
+  const [neu, setNeu] = useState(false);
 
   return (
     <section className="karte">
@@ -386,32 +396,10 @@ function TodoBox() {
         ))}
       </div>
 
-      {neu !== null && (
-        <form
-          className="aufgabe-neu-kachel"
-          onSubmit={(e) => {
-            e.preventDefault();
-            lege();
-          }}
-        >
-          <input
-            className="aufgabe-neu"
-            autoFocus
-            placeholder="Neue Aufgabe im Eingang – Enter zum Anlegen"
-            value={neu}
-            onChange={(e) => setNeu(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') setNeu(null);
-            }}
-            onBlur={() => {
-              if (!neu.trim()) setNeu(null);
-            }}
-          />
-        </form>
-      )}
+      {neu && <AufgabenBlatt onSchliessen={() => setNeu(false)} />}
 
       <div className="kartenfuss">
-        <button className="textknopf mit-symbol" onClick={() => setNeu(neu === null ? '' : neu)}>
+        <button className="textknopf mit-symbol" aria-haspopup="dialog" onClick={() => setNeu(true)}>
           <Plus /> Neu
         </button>
         <a className="textknopf" href={adresse({ seite: 'aufgaben' })}>

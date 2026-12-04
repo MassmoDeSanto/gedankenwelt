@@ -73,9 +73,18 @@ export function notizenVon(liste_id: string, tag?: string): Notiz[] {
   return reihe.sort((a, b) => a.position - b.position || (a.id < b.id ? -1 : 1));
 }
 
-/** Die Reihe, in der eine Notiz steht: ihre Liste, im Tagebuch nur ihr Tag. */
+/**
+ * Was der Schreibbereich zeigt: die Notizen einer Liste ohne To-dos (die gibt es nur auf der
+ * Startseite und im Dashboard, README Abschnitt 16). `ausser` bleibt trotzdem drin – so
+ * verschwindet eine Notiz, die gerade per „[ ]“ zur Aufgabe wird, nicht mitten im Tippen.
+ */
+export function sichtbareNotizenVon(liste_id: string, tag?: string, ausser?: string | null): Notiz[] {
+  return notizenVon(liste_id, tag).filter((n) => !n.aufgabe || n.id === ausser);
+}
+
+/** Die Reihe, in der eine Notiz im Schreibbereich steht: ihre Liste (im Tagebuch nur ihr Tag), ohne To-dos. */
 function reiheVon(notiz: Notiz): Notiz[] {
-  return notizenVon(notiz.liste_id, notiz.tagebuch_tag);
+  return sichtbareNotizenVon(notiz.liste_id, notiz.tagebuch_tag, notiz.id);
 }
 
 /** Sind zwei Positionen (fast) gleich geworden, wird die Reihe einmal sauber durchnummeriert. */
@@ -246,6 +255,53 @@ export function setzePrioritaet(id: string, prioritaet: Prioritaet | null): void
 
 export function setzeStand(id: string, stand: Stand): void {
   aendereNotiz(id, (n) => (n.aufgabe ? { ...n, aufgabe: { ...n.aufgabe, stand } } : null));
+}
+
+/** Was das Eingabe-Blatt für eine Aufgabe festlegt. */
+export interface AufgabenEntwurf {
+  text: string;
+  liste_id: string;
+  faellig: Faelligkeit | null;
+  erinnerung: number;
+  wiederholung: Wiederholung | null;
+  prioritaet: Prioritaet | null;
+  stand: Stand;
+}
+
+/**
+ * Legt eine Aufgabe an (`id` = null) oder übernimmt die Änderungen aus dem Eingabe-Blatt.
+ * Leerzeilen im Text werden zu einfachen Zeilenumbrüchen, damit es eine Notiz bleibt.
+ */
+export function speichereAufgabe(id: string | null, e: AufgabenEntwurf): Notiz | null {
+  const text = e.text
+    .replace(/\r/g, '')
+    .replace(/\n\s*\n+/g, '\n')
+    .trim();
+  if (!text) return null;
+  const liste_id = e.liste_id === TAGEBUCH_ID || !leseZustand().listen.has(e.liste_id) ? EINGANG_ID : e.liste_id;
+  const faellig = e.faellig ?? (e.wiederholung ? ersterTermin(e.wiederholung, lokalesDatum()) : null);
+  const felder = {
+    faellig,
+    wiederholung: faellig ? e.wiederholung : null,
+    erinnerung: Math.max(0, e.erinnerung),
+    prioritaet: e.prioritaet,
+    stand: e.stand,
+  };
+
+  let zielId = id;
+  if (!zielId) {
+    const [neu] = erstelleNotizen(liste_id, text, { alsAufgabe: true });
+    if (!neu) return null;
+    zielId = neu.id;
+  }
+  aendereNotiz(zielId, (n) => ({
+    ...n,
+    text: id ? text : n.text,
+    tags: id ? leseTags(text) : n.tags,
+    aufgabe: { ...(n.aufgabe ?? neueAufgabe()), ...felder },
+  }));
+  verschiebeNotiz(zielId, liste_id);
+  return leseZustand().notizen.get(zielId) ?? null;
 }
 
 /** Verschiebt eine Notiz ans Ende einer anderen Liste. */

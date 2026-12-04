@@ -30,7 +30,8 @@ test('Tag-Knopf an der Notiz setzt ein # und öffnet das Dropdown', async ({ pag
 
 test('Suche mit Filtern: Liste, Tag und Aufgaben', async ({ page }) => {
   await schreibeInEingang(page, 'Zug buchen #reise \n\n[ ] Koffer packen #reise \n\nBrot kaufen #einkauf ');
-  await expect.poll(() => notizTexte(page)).toHaveLength(3);
+  // „Koffer packen“ ist ein To-do und steht darum nicht in der Liste, die Suche findet es aber.
+  await expect.poll(() => notizTexte(page)).toHaveLength(2);
 
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Filter' }).click();

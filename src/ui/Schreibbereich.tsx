@@ -28,10 +28,9 @@ import {
   erstelleNotizen,
   fuehreMitObererZusammen,
   loescheNotiz,
-  notizenVon,
+  sichtbareNotizenVon,
   ordneNotiz,
   schreibeNotiz,
-  setzeAufgabe,
   setzeErledigt,
   verschiebeNotiz,
 } from '../db/aktionen';
@@ -48,8 +47,9 @@ import { istAufgeklappt, merkeAufgeklappt } from './aufgeklappt';
 import { FaelligText, WiederholungsHinweis } from './FaelligAnzeige';
 import { MarkdownAnzeige } from './MarkdownAnzeige';
 import { PrioStandHinweis, PrioStandKnoepfe } from './PrioStand';
-import { hakeAbMitMeldung } from './meldung';
-import { Griff, Haken, KaestchenSymbol, Korb, OrdnerPfeil, Uhr, Winkel } from './Symbole';
+import { hakeAbMitMeldung, zeigeMeldung } from './meldung';
+import { adresse } from './router';
+import { Griff, Haken, Korb, OrdnerPfeil, Uhr, Winkel } from './Symbole';
 
 interface Entwurf {
   id: string;
@@ -93,12 +93,13 @@ export function Schreibbereich({
   platzhalterLeer?: string;
 }) {
   const z = useZustand();
-  const notizen = useMemo(() => notizenVon(liste_id, tag), [z, liste_id, tag]);
+  const [aktiv, setAktiv] = useState<string | null>(null);
+  // To-dos stehen nur auf der Startseite und im Dashboard (README Abschnitt 16).
+  const notizen = useMemo(() => sichtbareNotizenVon(liste_id, tag, aktiv), [z, liste_id, tag, aktiv]);
   const tags = useMemo(() => tagHaeufigkeit(z.notizen.values()), [z]);
 
   const [entwurf, setEntwurf] = useState<Entwurf>(() => ({ id: neueId(), nachId: null }));
   const [fokus, setFokus] = useState<FokusWunsch | null>(null);
-  const [aktiv, setAktiv] = useState<string | null>(null);
   const [verschieben, setVerschieben] = useState<string | null>(null);
   const [leuchtet, setLeuchtet] = useState<string | null>(null);
 
@@ -142,7 +143,7 @@ export function Schreibbereich({
       return !!ziel;
     },
     neuDarunter: (id) => {
-      const reihe = notizenVon(liste_id, tag);
+      const reihe = sichtbareNotizenVon(liste_id, tag, aktiv);
       const istLetzte = reihe[reihe.length - 1]?.id === id;
       // Ist der bisherige Entwurf gerade selbst zur Notiz geworden, braucht es eine neue ID.
       const entwurfId = leseZustand().notizen.has(entwurf.id) ? neueId() : entwurf.id;
@@ -154,7 +155,7 @@ export function Schreibbereich({
       if (ergebnis) setFokus({ id: ergebnis.obere.id, caret: ergebnis.nahtstelle });
     },
     mitUntererZusammen: (id) => {
-      const reihe = notizenVon(liste_id, tag);
+      const reihe = sichtbareNotizenVon(liste_id, tag, aktiv);
       const untere = reihe[reihe.findIndex((n) => n.id === id) + 1];
       const ergebnis = untere ? fuehreMitObererZusammen(untere.id) : null;
       if (ergebnis) setFokus({ id, caret: ergebnis.nahtstelle });
@@ -165,7 +166,14 @@ export function Schreibbereich({
       loescheNotiz(id, text);
       if (ziel) setFokus({ id: ziel, caret: 'ende' });
     },
-    setzeAktiv: (id, istAktiv) => setAktiv((bisher) => (istAktiv ? id : bisher === id ? null : bisher)),
+    setzeAktiv: (id, istAktiv) => {
+      setAktiv((bisher) => (istAktiv ? id : bisher === id ? null : bisher));
+      // Per „[ ]“ zur Aufgabe gemacht: Beim Verlassen verschwindet sie hier – kurz sagen, wohin.
+      const n = leseZustand().notizen.get(id);
+      if (!istAktiv && n?.aufgabe && !n.geloescht) {
+        zeigeMeldung('Liegt jetzt bei den Aufgaben', { text: 'Ansehen', tun: () => (location.hash = adresse({ seite: 'aufgaben' })) });
+      }
+    },
     entwurfVerlassen: () => setEntwurf((e) => (e.nachId === null ? e : { ...e, nachId: null })),
     verschiebeDialog: setVerschieben,
   };
@@ -671,15 +679,6 @@ function NotizBlock({ id, notiz, liste_id, tag, nachId, fokus, aktiv, leuchtet, 
               <span className="notiz-aktionen">
                 <button title="Tag einfügen" aria-label="Tag einfügen" onMouseDown={halteFokus} onClick={beiTagKnopf}>
                   #
-                </button>
-                <button
-                  title={aufgabe ? 'Keine Aufgabe mehr' : 'Zur Aufgabe machen'}
-                  aria-label={aufgabe ? 'Keine Aufgabe mehr' : 'Zur Aufgabe machen'}
-                  className={klassen(aufgabe && 'an')}
-                  onMouseDown={halteFokus}
-                  onClick={() => setzeAufgabe(id, !aufgabe)}
-                >
-                  <KaestchenSymbol />
                 </button>
                 <button
                   title="Verschieben nach …"

@@ -19,7 +19,8 @@ test('Import per Kurzbefehl-Dateien: Vorschau, Import, Suche, Rückgängig', asy
   await expect(page.getByRole('heading', { name: 'Import fertig', level: 1 })).toBeVisible();
 
   await page.getByRole('link', { name: 'Zur Gedankenwelt' }).click();
-  await expect(page.getByRole('link', { name: /^Haushalt 6 Notizen/ })).toBeVisible();
+  // Die 5 Einkaufs-Kästchen sind To-dos und zählen in der Gedankenwelt nicht mit (README Abschnitt 16).
+  await expect(page.getByRole('link', { name: /^Haushalt 1 Notiz\b/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /^Projekte 10 Notizen/ })).toBeVisible();
 
   // Importiertes ist durchsuchbar, offene Aufgaben stehen in den To-dos.
@@ -27,7 +28,7 @@ test('Import per Kurzbefehl-Dateien: Vorschau, Import, Suche, Rückgängig', asy
   await page.getByRole('searchbox', { name: 'Notizen durchsuchen' }).fill('Haferflocken');
   await expect(page.getByRole('link', { name: /Haferflocken.*Wocheneinkauf/ })).toBeVisible();
   await page.goto('/#/aufgaben');
-  await expect(page.getByRole('link', { name: 'Haferflocken' })).toBeVisible();
+  await expect(page.locator('.aufgabenkachel').filter({ hasText: 'Haferflocken' })).toBeVisible();
 
   // Rückgängig unter Einstellungen.
   await page.goto('/#/einstellungen');

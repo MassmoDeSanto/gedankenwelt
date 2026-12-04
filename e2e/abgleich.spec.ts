@@ -60,14 +60,14 @@ test('Erinnerung: Aufgabe mit Uhrzeit wird Termin im simulierten Kalender', asyn
   await page.getByRole('button', { name: 'Einschalten', exact: true }).click();
   await expect(page.getByText('Erinnerungen sind aktiv')).toBeVisible();
 
-  await page.goto(EINGANG);
-  await page.getByRole('textbox', { name: 'Neue Notiz' }).click();
-  await tippe(page, '[ ] Zahnarzt anrufen');
-  await page.getByRole('button', { name: 'Fälligkeit, Erinnerung und Wiederholung' }).click();
-  await page.getByRole('button', { name: 'Morgen' }).click();
-  await page.getByRole('textbox', { name: 'Uhrzeit (optional)' }).fill('09:30');
-  await page.getByRole('combobox', { name: 'Erinnerung' }).selectOption({ label: '15 Minuten vorher' });
-  await page.keyboard.press('Escape');
+  await page.goto('/#/');
+  await page.getByRole('button', { name: 'Neu' }).click();
+  const blatt = page.getByRole('dialog', { name: 'Neues To-do' });
+  await blatt.getByRole('textbox', { name: 'Was ist zu tun?' }).fill('Zahnarzt anrufen');
+  await blatt.getByRole('button', { name: 'Morgen' }).click();
+  await blatt.getByLabel('Uhrzeit').fill('09:30');
+  await blatt.getByRole('combobox', { name: 'Erinnerung' }).selectOption({ label: '15 Minuten vorher' });
+  await blatt.getByRole('button', { name: 'Anlegen' }).click();
 
   const termine = () =>
     page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('gedankenwelt.simulierterKalender') ?? 'null')));

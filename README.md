@@ -1189,10 +1189,12 @@ Vor Etappe C von Phase 6 eingeschoben: Verbesserungen, die Massimo beim Benutzen
 - **Tagebuch, „Neue Gedanken“:** Neu angelegte To-dos zählen dort nicht mehr mit. Abgehakte To-dos stehen weiter unter „Erledigt“. Gelöschte Notizen verschwinden aus der Zeile von selbst (sie wird immer frisch berechnet, nie gespeichert).
 - **Aufgeklappte Notizen merken:** Eine Notiz mit Namen, die du von Hand aufklappst, bleibt aufgeklappt, auch nach Seitenwechsel und Neustart, bis du sie zuklappst. Das gilt **nur auf diesem Gerät** (Browser-Speicher, `src/ui/aufgeklappt.ts`), geht nicht nach Drive und ändert kein Dateiformat. Laptop und iPhone merken sich das also jeweils selbst.
 
-### Paket 2 – geplant: To-dos von der Gedankenwelt trennen
-- Ziel: Die Gedankenwelt zeigt nur Gedanken und Notizen. To-dos werden nur auf der Startseite und im To-do-Dashboard angelegt, eingestellt (Fälligkeit, Priorität, Stand, Wiederholung) und abgehakt – auf beiden Seiten alles.
-- Am Speicherformat ändert sich nichts: To-dos bleiben Notizen mit Aufgaben-Merkmal, sie werden in der Gedankenwelt nur ausgeblendet.
-- Entschieden (4. Dez 2026): Abhak-Listen, die keine To-dos sind, gibt es bei Massimo nicht. Der Knopf „Zur Aufgabe machen“ an Notizen fällt ganz weg. To-dos erscheinen weiter in der Suche.
-- Offen: Gehören To-dos weiter zu einer Liste (als Kategorie im Dashboard), oder nur noch Tags?
-- Mit dabei: größere Tippflächen am Handy für Datum, Priorität und Stand (mindestens 44 × 44 Pixel).
-- Vor dem Bau: Entwürfe zeigen, Massimo wählt.
+### Paket 2 – erledigt am 4. Dez 2026: To-dos von der Gedankenwelt getrennt
+- **Gedankenwelt = nur Gedanken.** To-dos stehen nicht mehr in den Listen (auch nicht im Tagebuch) und zählen in den Kacheln nicht mit. Der Knopf „Zur Aufgabe machen“ ist weg. Wer in einer Liste „[ ] “ tippt, macht trotzdem ein To-do: Es bleibt stehen, solange der Cursor drin ist, verschwindet beim Verlassen und eine Meldung sagt „Liegt jetzt bei den Aufgaben“.
+- **Eingabe-Blatt** (`src/ui/AufgabenBlatt.tsx`, Entwurf B): „+ Neu“ auf der Startseite und im Dashboard öffnet es. Felder: Text, Fällig (Heute, Morgen, In 1 Woche, Datum), Uhrzeit, Erinnerung (nur mit Uhrzeit), Priorität, Liste, Wiederholung (auch „Benutzerdefiniert …“). Beim Anlegen fehlt „Stand“, neue To-dos beginnen offen. Enter legt an, Umschalt+Enter macht eine neue Zeile. Übernommen wird erst mit „Anlegen“ bzw. „Speichern“.
+- **Ändern:** Ein Tipp auf den Text eines To-dos (Startseite, Dashboard oder Suchtreffer) öffnet dasselbe Blatt mit „Stand“ und „Löschen“ (mit Rückfrage, landet im Papierkorb). Bei erledigten To-dos (nur über die Suche erreichbar) steht dort „Wieder öffnen“.
+- **Liste als Kategorie** (Variante 1): Jedes To-do gehört weiter zu einer Liste, Vorgabe „Eingang“. Im Dashboard filtern Chips nach Liste (erscheinen ab zwei Listen mit offenen To-dos); „Neu“ schlägt dann die gewählte Liste vor.
+- **Handy:** Alle Tippflächen im Blatt sind mindestens 44 Pixel hoch. Das Blatt nutzt am Handy fast die ganze Höhe.
+- **Speicherformat unverändert:** To-dos bleiben Notizen mit Aufgaben-Merkmal (`speichereAufgabe` in `src/db/aktionen.ts`). Ausgeblendet wird nur in der Oberfläche (`sichtbareNotizenVon`).
+- Achtung beim Import: Checklisten aus Apple Notizen werden To-dos und stehen dann nur bei den Aufgaben (Massimo hat solche Listen nicht).
+- Tests: Ende-zu-Ende-Tests für Aufgaben neu geschrieben (`e2e/aufgaben.spec.ts`), Erinnerung, Import und Suche angepasst. 70 von 70 bestanden (Chromium und WebKit), dazu 386 Logik-Tests. Nicht am echten iPhone geprüft.
