@@ -1179,3 +1179,20 @@ Auftrag: `~/Downloads/PHASE-6.md`. Was daran überholt ist, steht in `CLAUDE.md`
 - Bewusst gelassen: Texte im Bereich „Diagnose“ und reine Entwicklermeldungen (z. B. fehlende Client-ID), Fehlercodes in Klammern, das Wort „Markdown“. Gewohnheiten im Tagebuch heißen weiter „Aktivieren/Deaktivieren“ (nicht Teil der Liste).
 
 - Ergebnis 25. Nov 2026: 34 Ende-zu-Ende-Tests, je in Chromium und WebKit, **68 von 68 bestanden**, dazu 386 Logik-Tests.
+
+## 16. Wünsche aus dem Alltag (ab 4. Dez 2026)
+
+Vor Etappe C von Phase 6 eingeschoben: Verbesserungen, die Massimo beim Benutzen aufgefallen sind. Danach geht es mit Etappe C weiter (Abschnitt 15).
+
+### Paket 1 – erledigt am 4. Dez 2026
+- **Rückfrage beim Papierkorb:** Der Papierkorb-Knopf an einer Notiz fragt jetzt nach („In den Papierkorb?“). Erst mit „In den Papierkorb“ kommt sie weg, „Abbrechen“ lässt sie stehen.
+- **Tagebuch, „Neue Gedanken“:** Neu angelegte To-dos zählen dort nicht mehr mit. Abgehakte To-dos stehen weiter unter „Erledigt“. Gelöschte Notizen verschwinden aus der Zeile von selbst (sie wird immer frisch berechnet, nie gespeichert).
+- **Aufgeklappte Notizen merken:** Eine Notiz mit Namen, die du von Hand aufklappst, bleibt aufgeklappt, auch nach Seitenwechsel und Neustart, bis du sie zuklappst. Das gilt **nur auf diesem Gerät** (Browser-Speicher, `src/ui/aufgeklappt.ts`), geht nicht nach Drive und ändert kein Dateiformat. Laptop und iPhone merken sich das also jeweils selbst.
+
+### Paket 2 – geplant: To-dos von der Gedankenwelt trennen
+- Ziel: Die Gedankenwelt zeigt nur Gedanken und Notizen. To-dos werden nur auf der Startseite und im To-do-Dashboard angelegt, eingestellt (Fälligkeit, Priorität, Stand, Wiederholung) und abgehakt – auf beiden Seiten alles.
+- Am Speicherformat ändert sich nichts: To-dos bleiben Notizen mit Aufgaben-Merkmal, sie werden in der Gedankenwelt nur ausgeblendet.
+- Entschieden (4. Dez 2026): Abhak-Listen, die keine To-dos sind, gibt es bei Massimo nicht. Der Knopf „Zur Aufgabe machen“ an Notizen fällt ganz weg. To-dos erscheinen weiter in der Suche.
+- Offen: Gehören To-dos weiter zu einer Liste (als Kategorie im Dashboard), oder nur noch Tags?
+- Mit dabei: größere Tippflächen am Handy für Datum, Priorität und Stand (mindestens 44 × 44 Pixel).
+- Vor dem Bau: Entwürfe zeigen, Massimo wählt.

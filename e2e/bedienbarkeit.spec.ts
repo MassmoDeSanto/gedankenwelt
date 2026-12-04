@@ -34,6 +34,7 @@ for (const thema of ['Hell', 'Dunkel'] as const) {
     await schreibeInEingang(page, 'Erster Gedanke\n[ ] Brot kaufen\nNotiz für den Papierkorb');
     await page.getByRole('textbox', { name: 'Notiz', exact: true }).last().click();
     await page.getByRole('button', { name: 'In den Papierkorb' }).last().click();
+    await page.getByRole('dialog').getByRole('button', { name: 'In den Papierkorb' }).click();
 
     await gehe(page, '#/einstellungen');
     await page.getByRole('radio', { name: thema }).check();
@@ -52,6 +53,7 @@ for (const thema of ['Hell', 'Dunkel'] as const) {
 test('Tastatur: Fokus sichtbar, Dialog hält den Fokus und schließt mit Escape', async ({ page }) => {
   await schreibeInEingang(page, 'Notiz für den Papierkorb');
   await page.getByRole('button', { name: 'In den Papierkorb' }).last().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'In den Papierkorb' }).click();
 
   // Einzahl in den Einstellungen (früher „1 Einträge“)
   await gehe(page, '#/einstellungen');

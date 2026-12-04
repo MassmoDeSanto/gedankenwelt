@@ -71,8 +71,18 @@ describe('Tagebuch: Tagesspur', () => {
     const geloescht = baueNotiz({ text: 'Weg', erstellt: mittag('2026-11-20'), geloescht: mittag('2026-11-20') });
     const imTagebuch = baueNotiz({ text: 'Tagebuch zählt nicht als neuer Gedanke', liste_id: TAGEBUCH_ID, erstellt: mittag('2026-11-20') });
 
-    const spur = tagesspur([erledigt, wiederkehrend, neu, alt, geloescht, imTagebuch], '2026-11-20');
-    expect(spur.erledigt.map((n) => n.text)).toEqual(['Steuer abgeben', 'Zählerstand']);
+    const neuesTodo = baueNotiz({ text: 'Neues To-do zählt nicht als Gedanke', erstellt: mittag('2026-11-20'), aufgabe: aufgabe({}) });
+    const heuteAngelegtUndErledigt = baueNotiz({
+      text: 'Schnell erledigt',
+      erstellt: mittag('2026-11-20'),
+      aufgabe: aufgabe({ erledigt: true, erledigt_am: mittag('2026-11-20') }),
+    });
+
+    const spur = tagesspur(
+      [erledigt, wiederkehrend, neu, alt, geloescht, imTagebuch, neuesTodo, heuteAngelegtUndErledigt],
+      '2026-11-20',
+    );
+    expect(spur.erledigt.map((n) => n.text)).toEqual(['Steuer abgeben', 'Zählerstand', 'Schnell erledigt']);
     expect(spur.neu.map((n) => n.text)).toEqual(['Neue Idee']);
   });
 

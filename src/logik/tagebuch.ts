@@ -122,7 +122,7 @@ export function tagebuchTagVonStempel(stempel: string, wechsel: string = TAGESWE
 export interface Tagesspur {
   /** An diesem Tag abgehakte Aufgaben (auch einzelne Male wiederkehrender Aufgaben) */
   erledigt: Notiz[];
-  /** An diesem Tag neu angelegte Notizen außerhalb des Tagebuchs, älteste zuerst */
+  /** An diesem Tag neu angelegte Notizen außerhalb des Tagebuchs (ohne To-dos), älteste zuerst */
   neu: Notiz[];
 }
 
@@ -141,7 +141,8 @@ export function tagesspur(notizen: Iterable<Notiz>, datum: string, wechsel: stri
       if (a.erledigt && a.erledigt_am) zeitpunkte.add(a.erledigt_am);
       if ([...zeitpunkte].some((z) => tagebuchTagVonStempel(z, wechsel) === datum)) erledigt.push(n);
     }
-    if (n.liste_id !== TAGEBUCH_ID && tagebuchTagVonStempel(n.erstellt, wechsel) === datum) neu.push(n);
+    // Neue To-dos zählen nicht als Gedanken (sie erscheinen erst, wenn sie abgehakt sind).
+    if (!a && n.liste_id !== TAGEBUCH_ID && tagebuchTagVonStempel(n.erstellt, wechsel) === datum) neu.push(n);
   }
   neu.sort((a, b) => (a.erstellt < b.erstellt ? -1 : a.erstellt > b.erstellt ? 1 : 0));
   return { erledigt, neu };

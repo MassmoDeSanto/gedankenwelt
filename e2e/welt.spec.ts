@@ -47,6 +47,15 @@ test('Notiz mit Namen: zugeklappt, aufklappen, wieder zuklappen', async ({ page 
   await expect(name).toBeVisible();
   // Einzeilige Notizen haben keinen Pfeil.
   await expect(page.getByRole('button', { name: 'Aufklappen' })).toHaveCount(1);
+
+  // Von Hand aufgeklappt bleibt aufgeklappt, auch nach Neuladen; zugeklappt bleibt zu.
+  await page.getByRole('button', { name: 'Aufklappen' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Zuklappen' })).toBeVisible();
+  await expect.poll(() => notizTexte(page)).toContain('Rezept Pesto\nBasilikum, Pinienkerne, Parmesan');
+  await page.getByRole('button', { name: 'Zuklappen' }).click();
+  await page.reload();
+  await expect(name).toBeVisible();
 });
 
 test('Papierkorb: löschen, wiederherstellen, leeren', async ({ page }) => {
@@ -56,6 +65,16 @@ test('Papierkorb: löschen, wiederherstellen, leeren', async ({ page }) => {
   for (const n of [1, 0]) {
     await notizFeld(page, n).click();
     await page.locator('.notiz').nth(n).getByRole('button', { name: 'In den Papierkorb' }).click();
+    // Erst nach der Rückfrage kommt die Notiz weg; „Abbrechen“ lässt sie stehen.
+    const frage = page.getByRole('dialog', { name: 'In den Papierkorb?' });
+    if (n === 1) {
+      await frage.getByRole('button', { name: 'Abbrechen' }).click();
+      await expect(frage).toBeHidden();
+      await expect.poll(() => notizTexte(page)).toHaveLength(2);
+      await notizFeld(page, n).click();
+      await page.locator('.notiz').nth(n).getByRole('button', { name: 'In den Papierkorb' }).click();
+    }
+    await frage.getByRole('button', { name: 'In den Papierkorb' }).click();
   }
   await expect.poll(() => notizTexte(page)).toHaveLength(0);
 

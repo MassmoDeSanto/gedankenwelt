@@ -43,7 +43,8 @@ import { formatStempel, lokalesDatum } from '../logik/zeit';
 import type { Notiz } from '../modell/typen';
 import { neueId } from '../modell/ulid';
 import { AufgabenMenue } from './AufgabenMenue';
-import { ListenWahlDialog, Menue, klassen } from './Bausteine';
+import { BestaetigungsDialog, ListenWahlDialog, Menue, klassen } from './Bausteine';
+import { istAufgeklappt, merkeAufgeklappt } from './aufgeklappt';
 import { FaelligText, WiederholungsHinweis } from './FaelligAnzeige';
 import { MarkdownAnzeige } from './MarkdownAnzeige';
 import { PrioStandHinweis, PrioStandKnoepfe } from './PrioStand';
@@ -344,7 +345,13 @@ function NotizBlock({ id, notiz, liste_id, tag, nachId, fokus, aktiv, leuchtet, 
   const caretWunsch = useRef<number | null>(null);
 
   // ── Auf- und Zuklappen (README, Abschnitt 12) ──
-  const [offen, setOffen] = useState(false);
+  // Von Hand Aufgeklapptes merkt sich das Gerät (README, Abschnitt 16).
+  const [offen, setOffen] = useState(() => istAufgeklappt(id));
+  const klappe = (auf: boolean) => {
+    setOffen(auf);
+    merkeAufgeklappt(id, auf);
+  };
+  const [fragLoeschen, setFragLoeschen] = useState(false);
   const [fokusGesehen, setFokusGesehen] = useState(fokus);
   // Wandert der Cursor per Pfeiltaste hierher, klappt die Notiz auf, damit das Textfeld da ist.
   if (fokus !== fokusGesehen) {
@@ -557,9 +564,9 @@ function NotizBlock({ id, notiz, liste_id, tag, nachId, fokus, aktiv, leuchtet, 
           title={zu ? 'Aufklappen' : 'Zuklappen'}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
-            if (zu) setOffen(true);
+            if (zu) klappe(true);
             else {
-              setOffen(false);
+              klappe(false);
               feld.current?.blur();
             }
           }}
@@ -581,7 +588,7 @@ function NotizBlock({ id, notiz, liste_id, tag, nachId, fokus, aktiv, leuchtet, 
       )}
 
       {zu && notiz && teile ? (
-        <button className="notiz-kopf" aria-expanded={false} onClick={() => setOffen(true)}>
+        <button className="notiz-kopf" aria-expanded={false} onClick={() => klappe(true)}>
           <span className="notiz-name">
             <MarkdownAnzeige text={teile.name} einzeilig ohneLinks />
           </span>
@@ -686,7 +693,7 @@ function NotizBlock({ id, notiz, liste_id, tag, nachId, fokus, aktiv, leuchtet, 
                   title="In den Papierkorb"
                   aria-label="In den Papierkorb"
                   onMouseDown={halteFokus}
-                  onClick={() => loescheNotiz(id)}
+                  onClick={() => setFragLoeschen(true)}
                 >
                   <Korb />
                 </button>
@@ -695,6 +702,24 @@ function NotizBlock({ id, notiz, liste_id, tag, nachId, fokus, aktiv, leuchtet, 
           )}
         </div>
       )}
+
+      {fragLoeschen && notiz && (
+        <BestaetigungsDialog
+          titel="In den Papierkorb?"
+          text={`„${kurzfassung(notiz.text)}“ kommt in den Papierkorb. Dort kannst du sie 30 Tage lang wiederherstellen.`}
+          knopf="In den Papierkorb"
+          onFertig={(ja) => {
+            setFragLoeschen(false);
+            if (ja) loescheNotiz(id);
+          }}
+        />
+      )}
     </div>
   );
+}
+
+/** Erste Zeile einer Notiz, höchstens 60 Zeichen – für Rückfragen. */
+function kurzfassung(text: string): string {
+  const zeile = text.trim().split('\n')[0].trim();
+  return zeile.length > 60 ? `${zeile.slice(0, 59)}…` : zeile;
 }
