@@ -1036,7 +1036,12 @@ Auftrag: `~/Downloads/PHASE-6.md`. Was daran überholt ist, steht in `CLAUDE.md`
   - [x] 6. Diesen Abschnitt nachgeführt
   - **Etappe B abgeschlossen am 25. Nov 2026.** Offen bleibt nur die Probe am echten iPhone (Schritt 3, gehört zum Einrichtungstag).
   - Wird das Nutzungslimit knapp: B1 = Schritte 1–4, B2 = Schritt 5 in einem neuen Chat.
-- **Etappe C – §4 Leistung, §6 Einrichtungstag, §7 Aufräumen, §8 Zusammenfassung:** noch nicht begonnen
+- **Etappe C – §4 Leistung, §6 Einrichtungstag, §7 Aufräumen, §8 Zusammenfassung** (begonnen 4. Dez 2026). Plan in fünf Schritten:
+  - [x] C1. Leistung gemessen, Engpass beim Tippen in großen Listen behoben (siehe „Etappe C: Ergebnisse“)
+  - [ ] C2. Diagnose-Bericht (Einstellungen → Diagnose, Knopf „Bericht kopieren“, ohne Notizinhalt)
+  - [ ] C3. Anleitung für den Einrichtungstag (Abschnitt 9 umbauen) und Prüfliste zum Abhaken
+  - [ ] C4. Aufräumen: toter Code, Kommentare, README, `KONZEPT.md` (Abschnitt 6 → „Planer“, nur nach Rückfrage)
+  - [ ] C5. Zusammenfassung von Phase 6
 
 ### Etappe A: Ergebnisse
 
@@ -1179,6 +1184,38 @@ Auftrag: `~/Downloads/PHASE-6.md`. Was daran überholt ist, steht in `CLAUDE.md`
 - Bewusst gelassen: Texte im Bereich „Diagnose“ und reine Entwicklermeldungen (z. B. fehlende Client-ID), Fehlercodes in Klammern, das Wort „Markdown“. Gewohnheiten im Tagebuch heißen weiter „Aktivieren/Deaktivieren“ (nicht Teil der Liste).
 
 - Ergebnis 25. Nov 2026: 34 Ende-zu-Ende-Tests, je in Chromium und WebKit, **68 von 68 bestanden**, dazu 386 Logik-Tests.
+
+### Etappe C: Ergebnisse
+
+**Leistung** (4. Dez 2026, PHASE-6.md Abschnitt 4)
+
+*So wurde gemessen*
+- Erfundener Testbestand: **20.000 Notizen in 300 Listen** (davon 1 Liste mit 2.000 Notizen, rund 70 Unterlisten, 10 % Aufgaben, 20 % mit Tag, 5 % lange mehrzeilige Notizen). Das Skript schreibt ihn direkt in die Browser-Datenbank eines eigenen, unsichtbaren Test-Browsers. Skript und Daten liegen nur im Scratchpad auf dem Laptop, **nicht im Repo**. Echte Notizen und echtes Google kommen nicht vor.
+- Gemessen wird auf eigenen Ports, damit nichts in die echten Daten gerät: gebaute Version auf **4175** (`.claude/launch.json`: `gedankenwelt-leistung`), Abgleich mit simuliertem Drive in der Entwicklungsversion auf **5175** (`gedankenwelt-leistung-dev`). Gemessen wurde mit Chromium am Laptop.
+- „Je Tastendruck“ heißt: von der Eingabe bis zum nächsten gezeichneten Bild.
+
+| Messung | Ziel | Vorher | Nachher |
+|---|---|---|---|
+| Start der App mit 20.000 Notizen (bis die Startseite steht) | unter 2 s | 1,45 s | 1,2–1,3 s |
+| Suche je Tastendruck (Mittel / langsamster) | unter 100 ms | 40 / 88 ms | 30 / 72 ms |
+| Scrollen in der Liste mit 2.000 Notizen | flüssig | 18 ms je Bild, kein Ruckler über 50 ms | unverändert |
+| **Tippen in der Liste mit 2.000 Notizen**, je Buchstabe (Mittel / langsamster) | flüssig | **196 / 391 ms** | **25 / 45 ms** |
+| Tippen in einer normalen Liste (55 Notizen) | flüssig | 16 ms | 17 ms |
+| Liste mit 2.000 Notizen öffnen | – | 0,85 s | 0,75 s |
+| Andere Seiten öffnen (Gedankenwelt, Alle Aufgaben, normale Liste) | – | 10–95 ms | unverändert |
+| Abgleich: 5 Listen geändert, rund 45 Tastendrücke | gebündelt | 1 Runde, 4 s nach dem letzten Tastendruck, 5 Dateien geschrieben | unverändert |
+| Abgleich: erster Abgleich (alles hochladen) | – | 303 Dateien, 53 Ordner, 0,6 s (simuliertes Drive) | unverändert |
+| Abgleich: Runde ohne Änderung (alle 2 Minuten) | – | 2 Drive-Zugriffe, App einmal etwa 0,2 s blockiert | unverändert |
+
+*Gefundener Engpass, behoben* (`src/ui/Schreibbereich.tsx`)
+- Beim Tippen zeichnete React bei **jedem Buchstaben alle Notizen der Liste** neu. Bei 2.000 Notizen spürbar (0,2–0,4 s je Buchstabe). Zusätzlich zählte die App bei jedem Buchstaben die Tags aller 20.000 Notizen, obwohl sie die nur für die Tag-Liste braucht.
+- Ursache, gefunden mit einem CPU-Profil: Die Ziehen-Bibliothek (`dnd-kit`) bekam bei jedem Zeichnen neue Einstellungen („Ziehen startet nach 4 Pixeln“, „nur senkrecht“) und eine neue Reihenfolge-Liste. Für sie sah das jedes Mal nach einer Änderung aus, also zeichnete sie alle Blöcke neu.
+- Jetzt: Einstellungen fest angelegt, Reihenfolge nur neu, wenn sie sich wirklich ändert, jeder Notiz-Block wird nur neu gezeichnet, wenn sich **seine** Angaben ändern (`memo`), Tags werden nur gezählt, solange die Tag-Liste offen ist.
+- Neuer Ende-zu-Ende-Test „Notiz per Ziehen am Griff umsortieren“ (`e2e/schreiben.spec.ts`, nur Laptop), weil Ziehen bisher ungetestet war.
+
+*Bewusst nicht geändert*
+- Eine Liste mit 2.000 Notizen braucht zum Öffnen etwa 0,75 s, weil alle Notizen auf einmal gezeichnet werden. Schneller ginge es nur, wenn bloß der sichtbare Teil gezeichnet würde („Virtualisierung“). Das wäre ein großer Umbau mit Risiken für Cursor, Ziehen und Sprünge aus der Suche. Bei normalen Listengrößen (unter 200 Notizen) ist das Öffnen unter 0,1 s. Darum nicht gemacht.
+- Die Abgleich-Runde ohne Änderung blockiert die App mit 20.000 Notizen einmal für etwa 0,2 s (gemessen in der Entwicklungsversion, die gebaute ist schneller). Alle 2 Minuten ist das vertretbar.
 
 ## 16. Wünsche aus dem Alltag (ab 4. Dez 2026)
 

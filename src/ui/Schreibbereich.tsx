@@ -23,7 +23,7 @@ import {
 } from '@dnd-kit/core';
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
   erstelleNotizen,
   fuehreMitObererZusammen,
@@ -79,6 +79,10 @@ interface Steuerung {
 
 /** Beim Ziehen nur hoch und runter bewegen. */
 const nurSenkrecht: Modifier = ({ transform }) => ({ ...transform, x: 0 });
+/** Fest angelegt, damit die Ziehen-Bibliothek nicht bei jedem Tastendruck alles neu berechnet. */
+const MODIFIKATOREN = [nurSenkrecht];
+/** Ziehen startet erst nach 4 Pixeln Bewegung. Fest angelegt aus demselben Grund wie oben. */
+const ZIEH_START = { activationConstraint: { distance: 4 } };
 
 export function Schreibbereich({
   liste_id,
@@ -96,7 +100,6 @@ export function Schreibbereich({
   const [aktiv, setAktiv] = useState<string | null>(null);
   // To-dos stehen nur auf der Startseite und im Dashboard (README Abschnitt 16).
   const notizen = useMemo(() => sichtbareNotizenVon(liste_id, tag, aktiv), [z, liste_id, tag, aktiv]);
-  const tags = useMemo(() => tagHaeufigkeit(z.notizen.values()), [z]);
 
   const [entwurf, setEntwurf] = useState<Entwurf>(() => ({ id: neueId(), nachId: null }));
   const [fokus, setFokus] = useState<FokusWunsch | null>(null);
@@ -178,8 +181,35 @@ export function Schreibbereich({
     verschiebeDialog: setVerschieben,
   };
 
+  // Leistung (README Abschnitt 15, Etappe C): Jeder Notiz-Block wird nur neu gezeichnet, wenn sich
+  // seine eigenen Angaben ändern (`memo` unten). Dafür muss die Steuerung bei jedem Zeichnen dasselbe
+  // Objekt bleiben. Es leitet jeden Aufruf an die jeweils neueste Fassung oben weiter.
+  const steuerungAktuell = useRef(steuerung);
+  useLayoutEffect(() => {
+    steuerungAktuell.current = steuerung;
+  });
+  const steuerungFest = useMemo<Steuerung>(
+    () => ({
+      fokussiere: (id, caret) => steuerungAktuell.current.fokussiere(id, caret),
+      hoch: (id) => steuerungAktuell.current.hoch(id),
+      runter: (id) => steuerungAktuell.current.runter(id),
+      neuDarunter: (id) => steuerungAktuell.current.neuDarunter(id),
+      mitObererZusammen: (id) => steuerungAktuell.current.mitObererZusammen(id),
+      mitUntererZusammen: (id) => steuerungAktuell.current.mitUntererZusammen(id),
+      entferneLeere: (id, text) => steuerungAktuell.current.entferneLeere(id, text),
+      setzeAktiv: (id, istAktiv) => steuerungAktuell.current.setzeAktiv(id, istAktiv),
+      entwurfVerlassen: () => steuerungAktuell.current.entwurfVerlassen(),
+      verschiebeDialog: (id) => steuerungAktuell.current.verschiebeDialog(id),
+    }),
+    [],
+  );
+
+  // Dieselbe Reihenfolge ergibt dieselbe Liste: Sonst zeichnet die Ziehen-Bibliothek alle Blöcke neu.
+  const idSchluessel = eintraege.map((e) => e.id).join(' ');
+  const ids = useMemo(() => idSchluessel.split(' '), [idSchluessel]);
+
   // Ziehen startet erst nach 4 Pixeln Bewegung, damit ein Klick auf den Griff nichts verschiebt.
-  const sensoren = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
+  const sensoren = useSensors(useSensor(PointerSensor, ZIEH_START));
 
   const beiAblegen = (ereignis: DragEndEvent) => {
     const { active, over } = ereignis;
@@ -192,8 +222,8 @@ export function Schreibbereich({
 
   return (
     <div className="schreibbereich">
-      <DndContext sensors={sensoren} collisionDetection={closestCenter} modifiers={[nurSenkrecht]} onDragEnd={beiAblegen}>
-        <SortableContext items={eintraege.map((e) => e.id)} strategy={verticalListSortingStrategy}>
+      <DndContext sensors={sensoren} collisionDetection={closestCenter} modifiers={MODIFIKATOREN} onDragEnd={beiAblegen}>
+        <SortableContext items={ids} strategy={verticalListSortingStrategy}>
           {eintraege.map((e) => (
             <NotizBlock
               key={e.id}
@@ -205,8 +235,8 @@ export function Schreibbereich({
               fokus={fokus?.id === e.id ? fokus : null}
               aktiv={aktiv === e.id}
               leuchtet={leuchtet === e.id}
-              tags={tags}
-              steuerung={steuerung}
+              steuerung={steuerungFest}
+              heute={lokalesDatum()}
               platzhalter={
                 notizen.length === 0
                   ? platzhalterLeer
@@ -334,12 +364,16 @@ interface BlockProps {
   fokus: FokusWunsch | null;
   aktiv: boolean;
   leuchtet: boolean;
-  tags: TagAnzahl[];
   steuerung: Steuerung;
   platzhalter: string;
+  /** Heutiges Datum: Wechselt es (nach Mitternacht), zeichnen alle Blöcke ihre Datumsangaben neu. */
+  heute: string;
 }
 
-function NotizBlock({ id, notiz, liste_id, tag, nachId, fokus, aktiv, leuchtet, tags, steuerung, platzhalter }: BlockProps) {
+/** Zeichnet nur neu, wenn sich eine der Angaben oben ändert (wichtig bei Listen mit sehr vielen Notizen). */
+const NotizBlock = memo(NotizBlockInhalt);
+
+function NotizBlockInhalt({ id, notiz, liste_id, tag, nachId, fokus, aktiv, leuchtet, steuerung, platzhalter, heute }: BlockProps) {
   const sortierbar = useSortable({ id, disabled: !notiz });
   const feld = useRef<HTMLTextAreaElement>(null);
 
@@ -398,7 +432,9 @@ function NotizBlock({ id, notiz, liste_id, tag, nachId, fokus, aktiv, leuchtet, 
   const token = aktiv ? TAG_VOR_CURSOR.exec(roh.slice(0, caret)) : null;
   const eingabe = token ? token[1] : '';
   if (!token && tagZu) setTagZu(false);
-  const vorschlaege = token && !tagZu ? baueVorschlaege(tags, eingabe, notiz?.tags ?? []) : [];
+  // Die Tags aller Notizen werden nur gezählt, solange die Tag-Liste gebraucht wird.
+  const vorschlaege =
+    token && !tagZu ? baueVorschlaege(tagHaeufigkeit(leseZustand().notizen.values()), eingabe, notiz?.tags ?? []) : [];
   const tagOffen = vorschlaege.length > 0;
   const gewaehlt = Math.min(tagIndex, vorschlaege.length - 1);
 
@@ -529,7 +565,6 @@ function NotizBlock({ id, notiz, liste_id, tag, nachId, fokus, aktiv, leuchtet, 
   };
 
   const aufgabe = notiz?.aufgabe ?? null;
-  const heute = lokalesDatum();
   const faellig = aufgabe?.faellig ?? null;
   // Knöpfe an der Notiz behalten den Cursor im Textfeld. Wichtig für Safari: Dort wird ein angetippter
   // Knopf nicht selbst aktiv. Ohne das verlöre das Textfeld den Cursor, die Knöpfe (am Handy nur bei

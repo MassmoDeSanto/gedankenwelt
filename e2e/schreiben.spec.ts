@@ -40,3 +40,27 @@ test('eine Notiz lässt sich mitten im Text teilen', async ({ page }) => {
   await tippe(page, '\n\n');
   await expect.poll(() => notizTexte(page)).toEqual(['Vorne', 'Hinten']);
 });
+
+test('Notiz per Ziehen am Griff umsortieren', async ({ page }, testInfo) => {
+  // Am Handy erscheint der Griff nur an der Notiz mit dem Cursor; geprüft wird hier die Maus am Laptop.
+  test.skip(testInfo.project.name !== 'desktop', 'nur mit Maus');
+  await schreibeInEingang(page, 'Eins\n\nZwei\n\nDrei');
+  await expect.poll(() => notizTexte(page)).toEqual(['Eins', 'Zwei', 'Drei']);
+  await page.getByRole('textbox', { name: 'Notiz', exact: true }).first().blur();
+
+  const griff = page.getByRole('button', { name: 'Notiz umsortieren' }).nth(2);
+  await griff.hover();
+  const von = (await griff.boundingBox())!;
+  const nach = (await page.getByRole('textbox', { name: 'Notiz', exact: true }).first().boundingBox())!;
+  const x = von.x + von.width / 2;
+  await page.mouse.move(x, von.y + von.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x, von.y - 10, { steps: 5 }); // mehr als 4 Pixel: Ziehen beginnt
+  await page.mouse.move(x, nach.y + 2, { steps: 15 });
+  await page.mouse.up();
+
+  await expect.poll(() => notizTexte(page)).toEqual(['Drei', 'Eins', 'Zwei']);
+  // Die neue Reihenfolge bleibt gespeichert.
+  await ladeNeu(page);
+  await expect.poll(() => notizTexte(page)).toEqual(['Drei', 'Eins', 'Zwei']);
+});
