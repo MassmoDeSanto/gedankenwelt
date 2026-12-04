@@ -2,7 +2,7 @@
 
 Persönliche Notiz-App für kurze Gedanken, Aufgaben und längere Texte. Sie läuft als Web-App im Browser.
 
-**Stand: Phase 4 gebaut.** Wiederkehrende Aufgaben sind fertig und geprüft. Der Abgleich mit Google Drive (Phase 2) und die Erinnerungen über den Google Kalender (Phase 3) sind gebaut und mit simuliertem Drive und simuliertem Kalender geprüft, aber **noch nie gegen das echte Google gelaufen** und nicht am iPhone getestet. Stand 17. Nov 2026: Google Cloud eingerichtet, Laptop verbunden, Drive-Abgleich und Kalender-Selbsttest laufen gegen das echte Google. Offen sind die Probe mit einer echten Aufgabe im Kalender, das iPhone und der Import (Abschnitt 9). Als Nächstes geplant: ein überarbeitetes To-do-Feld (Abschnitt 11). Der Import aus Apple Notizen (Phase 4) ist gebaut und mit **erfundenen** Testdateien geprüft, aber noch nie mit echten Exportdateien. Alles, was du später tun musst, steht in einer einzigen Reihenfolge in Abschnitt 9, „Später erledigen“.
+**Stand: Phase 4 gebaut.** Wiederkehrende Aufgaben sind fertig und geprüft. Der Abgleich mit Google Drive (Phase 2) und die Erinnerungen über den Google Kalender (Phase 3) sind gebaut und mit simuliertem Drive und simuliertem Kalender geprüft, aber **noch nie gegen das echte Google gelaufen** und nicht am iPhone getestet. Stand 17. Nov 2026: Google Cloud eingerichtet, Laptop verbunden, Drive-Abgleich und Kalender-Selbsttest laufen gegen das echte Google. Offen sind das iPhone und der Import (Abschnitt 9). Als Nächstes geplant: ein überarbeitetes To-do-Feld (Abschnitt 11). Der Import aus Apple Notizen (Phase 4) ist gebaut und mit **erfundenen** Testdateien geprüft, aber noch nie mit echten Exportdateien. Alles, was du später tun musst, steht als Anleitung zum Abarbeiten in Abschnitt 9, „Einrichtungstag“.
 
 ---
 
@@ -293,13 +293,7 @@ git push
 
 Wichtig: Die App auf dem Home-Bildschirm hat einen eigenen Speicher, getrennt von Safari ([Apple, WWDC 2023](https://developer.apple.com/videos/play/wwdc2023/10120/)). Melde dich deshalb in der installierten App an, nicht vorher in Safari.
 
-Bitte am iPhone einmal durchprobieren und mir sagen, was nicht stimmt:
-
-- Startet die App ohne Browserleiste, ist oben die Uhrzeit lesbar, und verdeckt die Home-Leiste unten nichts?
-- In einer Liste schreiben: einmal Enter = neue Zeile, zweimal Enter = neue Notiz. Bleibt die Tastatur dabei offen?
-- Verschwindet die Zeile, in der du tippst, hinter der Tastatur?
-- `#` tippen: Lässt sich ein Tag im Dropdown gut mit dem Finger treffen?
-- Flugmodus einschalten, App ganz schließen und neu öffnen: Sind die Notizen da?
+Die ganze Einrichtung am iPhone, Schritt für Schritt, und die Prüfliste zum Abhaken stehen in Abschnitt 9, „Einrichtungstag“.
 
 ### Anmeldung testen (Laptop und iPhone)
 
@@ -488,100 +482,174 @@ Wochentage: `MO DI MI DO FR SA SO`. Gibt es einen Tag nicht (31. im Februar, 29.
 
 ---
 
-## 9. Später erledigen
+## 9. Einrichtungstag
 
-Alles, was noch offen ist und was nur du tun kannst – in einer Reihenfolge, damit du die Google-Einrichtung nur einmal machen musst.
+Eine Anleitung zum Abarbeiten, Schritt für Schritt. Hier steht nur, was du selbst tun musst, weil es dein iPhone, deine Google-Anmeldung oder deine Apple-Notizen braucht. Claude meldet sich nie für dich an.
 
-### 1. Google Cloud einrichten – erledigt am 17. Nov 2026
+**Dauer insgesamt:** etwa 3 bis 4 Stunden (geschätzt, nicht gemessen). Gut auf zwei Tage zu verteilen: **Teil 1 iPhone** (Schritte 1–6, etwa 1,5 Stunden), **Teil 2 Import** (Schritte 7–9, etwa 2 Stunden plus die Zeit, in der Claude die Marker-Tabelle anpasst).
 
-Folge Abschnitt 7, „Google Cloud einrichten“. Er deckt Drive und Kalender zusammen ab: ein Projekt, **Google Drive API und Google Calendar API** aktivieren, Zustimmungsbildschirm, **beide Berechtigungen** eintragen, Client vom Typ Webanwendung mit den erlaubten Adressen.
+**Wenn irgendwo etwas hakt – gilt für jeden Schritt:**
+1. In der App: Zahnrad → ganz unten **Diagnose** → **Bericht kopieren**.
+2. Den Bericht in den Chat mit Claude einfügen, dazu in einem Satz, bei welchem Schritt es hakt. Vom iPhone aus: in der Claude-App einfügen oder in eine Mail an dich selbst und am Laptop kopieren.
+3. Der Bericht enthält keine Notiztexte, keine Listennamen und keine E-Mail-Adresse, nur Technik (was genau drinsteht: Abschnitt 15, „Diagnose-Bericht“). Eine Fehlermeldung auf dem Bildschirm am besten zusätzlich wörtlich abschreiben oder als Bildschirmfoto schicken.
 
-### 2. Client-ID schicken – erledigt am 17. Nov 2026
+### Schon erledigt
 
-Schick mir (Claude) die Client-ID oder trage sie in `src/konfig.ts` bei `GOOGLE_CLIENT_ID` ein, committe und pushe. **Kein Client-Secret.** Danach wird die App automatisch neu veröffentlicht.
+- Google Cloud eingerichtet (Drive und Kalender in einem Projekt, Anleitung in Abschnitt 7) – 17. Nov 2026
+- Client-ID in `src/konfig.ts` eingetragen und veröffentlicht – 17. Nov 2026
+- Laptop verbunden: Anmeldung, Abgleich, Ordner „Gedankenwelt“ mit lesbaren Markdown-Dateien in Drive – 17. Nov 2026
+- Erinnerungen am Laptop aktiviert, Kalender-Selbsttest ohne Fehler, „Wochenplanung“ steht einmal im Kalender „Gedankenwelt“ – 20. Nov 2026
+- Nach Phase 6, Etappe A: Abgleich und Kalender-Selbsttest mit der Content-Security-Policy geprüft – 25. Nov 2026
+- Benachrichtigungen am Laptop: bewusst **nicht** eingerichtet, Erinnerungen kommen nur am iPhone (deine Wahl, 20. Nov 2026; Anleitung für später im Anhang unten)
 
-Stand 17. Nov 2026: Die Client-ID steht in `src/konfig.ts` und ist veröffentlicht. Ohne Anmeldung geprüft: Ein Klick auf „Mit Google verbinden“ in der veröffentlichten App führt zur Anmeldeseite von Google („Weiter zu massmodesanto.github.io“) und nicht zu einer Fehlermeldung. Client-ID und die Adresse der veröffentlichten App sind also richtig eingetragen. Die Adresse `http://localhost:5173` habe ich so nicht geprüft. Ab hier (Schritt 3) geht es nur mit deiner Anmeldung weiter.
+### Teil 1: iPhone
 
-### 3. Laptop verbinden – erledigt am 17. Nov 2026
+#### Schritt 1: Laptop vorbereiten (5 Minuten)
 
-Ergebnis: Anmeldung geklappt, die Wolke zeigt einen Haken, in Google Drive liegt der Ordner „Gedankenwelt“ mit lesbaren Markdown-Dateien. Damit ist der Drive-Abgleich zum ersten Mal gegen das echte Google gelaufen. „Still erneuern“ (Punkt 5) am Laptop nicht nötig (20. Nov 2026): Im Alltag bleibt die Anmeldung bestehen. Der Test gehört zur iPhone-Prüfung (Schritt 5), weil Safari strenger ist.
+1. Die installierte App am Laptop einmal ganz schließen und wieder öffnen, damit die neueste Version läuft.
+2. Wolke oben rechts antippen → **Jetzt abgleichen**.
 
+**Geklappt, wenn:** die Wolke einen blassen Haken zeigt. Erst dann ans iPhone – der Laptop soll zuerst alles in Drive haben.
+**Bei Problemen:** Abschnitt 7, „Wenn etwas nicht abgleicht“, sonst Diagnose-Bericht.
 
-1. <https://massmodesanto.github.io/gedankenwelt/> in Chrome öffnen.
-2. Zahnrad → **Google Drive** → **Mit Google verbinden**. Beim Hinweis „App nicht überprüft“: **Erweitert** → **Weiter zu Gedankenwelt** (Erklärung in Abschnitt 7).
-3. **Abgleich einschalten** und warten, bis die Wolke oben rechts einen Haken zeigt.
-4. In Google Drive nachsehen: Es gibt den Ordner „Gedankenwelt“ mit lesbaren Markdown-Dateien.
-5. Unter **Diagnose: Anmeldung testen** einmal **Still erneuern** ausprobieren (siehe Abschnitt 7, „Anmeldung testen“).
+#### Schritt 2: App auf dem iPhone installieren (10 Minuten)
 
-### 4. Erinnerungen aktivieren und Selbsttest – erledigt am 20. Nov 2026
+1. In **Safari** <https://massmodesanto.github.io/gedankenwelt/> öffnen.
+2. Unten auf **Teilen** (Quadrat mit Pfeil) → **Zum Home-Bildschirm** → **Hinzufügen**.
+3. Die App **vom Home-Bildschirm** öffnen, nicht in Safari weiterarbeiten. Die installierte App hat einen eigenen Speicher, getrennt von Safari ([Apple, WWDC 2023](https://developer.apple.com/videos/play/wwdc2023/10120/)).
 
-Ergebnis: Erinnerungen aktiviert, Kalender-Selbsttest ohne Fehler. Punkt 4 am 20. Nov 2026 nachgeholt: Die Aufgabe „Wochenplanung“ steht im Kalender „Gedankenwelt“, und zwar einmal – wie vorgesehen nur der nächste Sonntag, keine Serie. Noch nicht beobachtet: dass der Termin nach dem Abhaken auf den folgenden Sonntag wandert.
+**Geklappt, wenn:** die App ohne Adressleiste startet und die Startseite zeigt.
+**Bei Problemen:** Fehlt „Zum Home-Bildschirm“, im Teilen-Menü nach unten scrollen oder über „Aktionen bearbeiten“ einblenden. Sonst Bildschirmfoto an Claude.
 
+#### Schritt 3: Anmelden und Abgleich einschalten (10 Minuten)
 
-1. Zahnrad → **Erinnerungen** → **Aktivieren**. Die App springt kurz zu Google und fragt die Kalender-Berechtigung an. Zustimmen.
-2. Zurück in der App: **Diagnose: Kalender-Selbsttest** aufklappen → **Kalender-Selbsttest starten**. Er meldet fünf Schritte und am Ende „Alles in Ordnung“.
-3. Im Google Kalender nachsehen: Links gibt es den Kalender „Gedankenwelt“, deine übrigen Kalender sind unverändert.
-4. Eine Aufgabe „Wochenplanung“, jeden Sonntag 18:00, anlegen → nach wenigen Sekunden steht sie im Kalender „Gedankenwelt“.
+1. In der installierten App: Zahnrad → **Google Drive** → **Mit Google verbinden**. Beim Hinweis „App nicht überprüft“: **Erweitert** → **Weiter zu Gedankenwelt** (Erklärung in Abschnitt 7).
+2. Zurück in der App: **Abgleich einschalten**. Fragt die App, ob die Beispieldaten gelöscht werden sollen: **ja**.
+3. Warten, bis die Wolke einen Haken zeigt.
 
-Meldet der Selbsttest einen Fehler, schick mir den Wortlaut. Das ist die Stelle, an der sich zeigt, ob die Anbindung an das echte Google stimmt.
+**Geklappt, wenn:** deine Listen und Notizen vom Laptop am iPhone erscheinen und die Wolke einen Haken zeigt.
+**Bei Problemen:** Landet die App nach der Anmeldung nicht wieder in der App oder steht dort nicht „Angemeldet“: Diagnose-Bericht schicken (er enthält das Anmelde-Protokoll). Abgleich-Fehler: Abschnitt 7, „Wenn etwas nicht abgleicht“.
 
-### 4a. Nach Phase 6, Etappe A: kurz am Laptop prüfen – erledigt am 25. Nov 2026
+#### Schritt 4: Erinnerungen am iPhone (15 Minuten, plus 5 Minuten Warten)
 
-Die veröffentlichte App hat jetzt eine Content-Security-Policy, eine Liste, mit welchen Servern sie reden darf (README Abschnitt 15). Getestet ist sie nur ohne echtes Google. Bitte einmal in der installierten App am Laptop:
-1. App öffnen (bei Bedarf einmal schließen und wieder öffnen, damit die neue Version da ist).
-2. Wolken-Symbol → „Jetzt abgleichen“. Es sollte „Abgeglichen“ zeigen.
-3. Einstellungen → Erinnerungen → „Kalender-Selbsttest starten“. Er sollte durchlaufen.
-4. Klappt etwas nicht: Mit Strg+Umschalt+J die Konsole öffnen. Steht dort „Content Security Policy“, schick mir die Zeile.
+1. In der App: Zahnrad → **Erinnerungen** → **Aktivieren**. Die App springt kurz zu Google und fragt die Kalender-Berechtigung an. Zustimmen.
+2. **Google Kalender** aus dem App Store installieren und mit demselben Google-Konto anmelden. Beim ersten Start **Mitteilungen erlauben** (nachträglich: iPhone-Einstellungen → Mitteilungen → Google Kalender).
+3. In der Google-Kalender-App: Menü (drei Striche) → bei **Gedankenwelt** muss ein Haken sitzen. Fehlt der Kalender: nach unten ziehen zum Aktualisieren.
+4. In der Gedankenwelt eine Probe-Aufgabe anlegen (**+ Neu**), Uhrzeit in fünf Minuten, Erinnerung „Zur Uhrzeit“.
+5. **Tagebuch:** Zahnrad → Tagebuch → Schreib-Erinnerung **An**, Uhrzeit auf in fünf Minuten. Wenn die Mitteilung gekommen ist: die gewünschte Uhrzeit einstellen (z. B. 21:00).
+6. Fokus-Modi („Nicht stören“, „Schlafen“) lassen Mitteilungen nur durch, wenn Google Kalender dort erlaubt ist.
 
-### 5. iPhone
+**Geklappt, wenn:** nach fünf Minuten am iPhone je eine Mitteilung für die Probe-Aufgabe und für „Tagebuch schreiben“ kommt. Danach die Probe-Aufgabe löschen.
+**Bei Problemen:** Liste „Eine Erinnerung kommt nicht“ weiter unten. Hilft das nicht: Diagnose-Bericht.
 
-1. App installieren und verbinden: Abschnitt 7, „iPhone“. Danach **Abgleich einschalten**.
-2. Die Prüfliste aus Abschnitt 7 durchgehen (Start ohne Browserleiste, Schreiben mit zweimal Enter, Tastatur, Tag-Dropdown, Flugmodus).
-3. **Benachrichtigungen einrichten – empfohlen: die Google-Kalender-App.**
-   - „Google Kalender“ aus dem App Store installieren und mit demselben Google-Konto anmelden.
-   - Beim ersten Start **Mitteilungen erlauben**. Falls übersprungen: iPhone-Einstellungen → Mitteilungen → Google Kalender → Mitteilungen erlauben.
-   - In der App: Menü (drei Striche) → prüfen, dass bei **Gedankenwelt** ein Haken sitzt. Ist der Kalender nicht zu sehen: nach unten ziehen zum Aktualisieren.
-   - Fokus-Modi („Nicht stören“, „Schlafen“) lassen Mitteilungen nur durch, wenn Google Kalender dort erlaubt ist.
-4. Zum Testen eine Aufgabe mit Uhrzeit in fünf Minuten anlegen, Erinnerung „Zur Uhrzeit“.
-5. **Tagebuch:** Einstellungen → Tagebuch → Schreib-Erinnerung **An**, Uhrzeit auf in fünf Minuten stellen. Im Google Kalender erscheint „Tagebuch schreiben“ als täglicher Termin; die Mitteilung kommt über die Google-Kalender-App. Danach die gewünschte Uhrzeit (z. B. 21:00) einstellen. Außerdem am iPhone ausprobieren: Wischen zwischen den Tagen, Kalender-Symbol zum Nachtragen, Gewohnheiten antippen.
+*Warum die Google-Kalender-App und nicht Apples Kalender:* siehe Anhang.
 
-**Warum die Google-App und nicht Apples Kalender?** Einen belastbaren Vergleich habe ich nicht gefunden (Stand 16. Nov 2026), nur Erfahrungsberichte. Die sprechen für die Google-App: Apples Kalender holt Google-Termine in Abständen ab und nicht sofort; Nutzer und ein Entwickler berichten von 30 Sekunden bis mehreren Minuten Verzögerung und von langsamem Abgleich ([Apple-Entwicklerforum](https://developer.apple.com/forums/thread/766375), [Apple-Forum](https://discussions.apple.com/thread/255205067)). Bei einer Aufgabe, die du kurz vor ihrer Uhrzeit anlegst oder verschiebst, käme die Erinnerung dann zu spät oder gar nicht. Das ist eine Einschätzung aus Berichten, keine Messung.
+#### Schritt 5: Selbsttests am iPhone (10 Minuten, nach über einer Stunde nochmal 2 Minuten)
 
-**Wenn du trotzdem Apples Kalender nutzen willst:** iPhone-Einstellungen → Kalender → Accounts → Google-Konto hinzufügen, „Kalender“ einschalten. Zusätzliche Kalender wie „Gedankenwelt“ gibst du für Apple-Geräte unter <https://calendar.google.com/calendar/syncselect> frei (Haken bei „Gedankenwelt“ setzen, speichern). Diesen Weg kenne ich aus früheren Google-Anleitungen; ich habe ihn für diese README nicht neu nachgeprüft.
+Alles in der installierten App:
+1. Zahnrad → Google Drive → **Drive-Zugriff prüfen**.
+2. Zahnrad → Erinnerungen → **Kalender-Selbsttest starten**.
+3. Zahnrad → Google Drive → **Still erneuern**. Die App springt kurz weg und zurück.
+4. Zahnrad → Diagnose → **Bericht kopieren** und einmal irgendwo einfügen (z. B. in eine Mail an dich, nicht abschicken nötig). So weißt du, dass es am Tag X klappt.
+5. Die App ganz schließen (vom unteren Rand hochwischen und wegschieben). **Nach über einer Stunde** wieder öffnen und Punkt 3 wiederholen.
 
-### 6. Laptop: Benachrichtigungen in Chrome unter Ubuntu
+**Geklappt, wenn:** „Drive-Zugriff klappt“, der Kalender-Selbsttest „Alles in Ordnung“ meldet, im Protokoll „Still erneuert – ohne Eingabe“ steht (auch nach der Stunde) und der eingefügte Bericht vollständig ist.
+**Bei Problemen:** Diagnose-Bericht schicken – er enthält die Ergebnisse beider Selbsttests und das Anmelde-Protokoll. Klappt „Still erneuern“ am iPhone nicht, ist das wichtig zu wissen: Dann müsste die App öfter neu anmelden (Hintergrund: Abschnitt 7, „Anmeldung testen“).
 
-**Nicht nötig (Massimo, 20. Nov 2026):** Erinnerungen sollen nur am iPhone kommen (Google-Kalender-App, Schritt 5). Die Anleitung bleibt für den Fall, dass sich das ändert.
+#### Schritt 6: Prüfliste abhaken (30 Minuten)
 
-Quelle: [Google-Hilfe „Fehlende Kalender-Benachrichtigungen“](https://support.google.com/calendar/answer/12200012), Stand 16. Nov 2026.
+Die Prüfliste unten durchgehen und abhaken. Alles, was nicht stimmt, gesammelt an Claude: was du gemacht hast, was passiert ist, am besten mit Bildschirmfoto.
 
-1. <https://calendar.google.com> in Chrome öffnen → Zahnrad → **Einstellungen** → links unter **Allgemein** → **Benachrichtigungseinstellungen** → **Desktop-Benachrichtigungen** wählen.
-2. Fragt Chrome, ob calendar.google.com Benachrichtigungen zeigen darf: **Zulassen**. Nachträglich: Schloss-Symbol links neben der Adresse → Benachrichtigungen → Zulassen.
-3. **Der Kalender muss in einem Tab offen sein**, sonst erscheint am Laptop nichts. Am einfachsten: den Tab anpinnen (Rechtsklick auf den Tab → „Anpinnen“).
-4. Kommt trotzdem nichts: In die Adresszeile `chrome://flags/#enable-system-notifications` eingeben, die Einstellung umschalten, Chrome neu starten. Google nennt das ausdrücklich für Linux. Prüfe außerdem in den Ubuntu-Einstellungen → Benachrichtigungen, dass Chrome erlaubt ist und „Nicht stören“ aus ist.
+### Teil 2: Import aus Apple Notizen
 
-Unter Ubuntu selbst habe ich das nicht ausprobiert.
+Erst **nach** Teil 1, damit die importierten Notizen gleich in deinem Drive gesichert sind. Die Anleitungen zu den drei Import-Wegen stehen in Abschnitt 10.
 
-### 7. Import aus Apple Notizen
-
-Erst **nach** der Google-Einrichtung (Schritte 1 bis 5), damit die importierten Notizen gleich in deinem Drive gesichert sind. Die Anleitungen stehen in Abschnitt 10.
+#### Schritt 7: Import-Beispiele exportieren (30 Minuten)
 
 1. **Kurzbefehl bauen** nach Abschnitt 10, „Weg A: Kurzbefehl“. Die Anleitung ist noch nicht am Gerät geprüft; rechne damit, dass eine Aktion etwas anders heißt.
-2. **Zwei bis drei echte Notizen exportieren** – eine mit Checkliste, eine mit Überschriften, eine lange. Jede auf beiden Wegen: einmal über „Teilen“ → „Als Markdown exportieren“ und einmal mit dem Kurzbefehl.
+2. **Zwei bis drei echte Notizen exportieren** – eine mit Checkliste, eine mit Überschriften, eine lange. Jede auf beiden Wegen: einmal über „Teilen“ → „Als Markdown exportieren“ (Weg B) und einmal mit dem Kurzbefehl (Weg A).
 3. **Die Dateien auf den Laptop bringen** und in den Ordner `~/Dokumente/Claude/gedankenwelt/import-beispiele/` legen (anlegen, falls er fehlt). Der Ordner steht in `.gitignore` und wird nie hochgeladen. Am einfachsten: am iPhone in der Dateien-App nach Google Drive sichern und am Laptop herunterladen.
-4. **Mir (Claude) Bescheid geben.** Ich vergleiche die echten Dateien mit dem, was der Import erwartet, und passe die Marker-Tabelle und die Automatik an. Das ist die Stelle, an der sich zeigt, wie Apple Checklisten wirklich schreibt.
-5. **Am iPhone die Dateiauswahl prüfen:** In der App Zahnrad → „Import aus Apple Notizen“ → „Dateien auswählen“. Lassen sich `.md`- und `.txt`-Dateien antippen, oder sind sie ausgegraut? Lassen sich mehrere auf einmal wählen? Das konnte ich ohne iPhone nicht prüfen.
-6. **Erst dann alles importieren.** Die Vorschau zeigt, was entsteht. Danach in der Gedankenwelt stichprobenartig nachsehen und einmal suchen.
-7. **Die Apple-Notizen erst löschen, wenn alles stimmt** – und der Abgleich mit Drive einen Haken zeigt.
 
-### 8. Wenn etwas nicht klappt
+**Geklappt, wenn:** im Ordner `import-beispiele/` vier bis sechs Dateien liegen (`.md` und `.txt`).
+**Bei Problemen:** Heißt eine Aktion im Kurzbefehl anders oder fehlt sie: Bildschirmfoto an Claude, die Anleitung wird dann angepasst. Klappt der Kurzbefehl gar nicht, reicht für den Anfang Weg B.
+
+#### Schritt 8: Import kalibrieren (mit Claude, etwa 30 Minuten Chat)
+
+1. Claude Bescheid geben: „Die Import-Beispiele liegen in `import-beispiele/`.“
+2. Claude vergleicht die echten Dateien mit dem, was der Import erwartet, und passt die Marker-Tabelle (Abschnitt 10, „Marker-Tabelle“, Datei `src/logik/import/marker.ts`) und die Automatik an. Das ist die Stelle, an der sich zeigt, wie Apple Checklisten wirklich schreibt. Ins Repo kommen dabei nur **erfundene** Nachbildungen, nie Auszüge aus deinen Dateien.
+3. Nach dem Update die App am Laptop und am iPhone einmal neu laden.
+
+**Geklappt, wenn:** die Vorschau (Zahnrad → „Import aus Apple Notizen“ → Dateien wählen) deine Beispiel-Notizen richtig zeigt: Checklisten-Punkte als Aufgaben, Aufzählungen als normale Notizen, eine Apple-Notiz als die erwartete Zahl an Notizen. Hier noch **nicht** importieren.
+**Bei Problemen:** Stimmt in der Vorschau etwas nicht, Bildschirmfoto der Vorschau an Claude.
+
+#### Schritt 9: Echter Import (30–60 Minuten)
+
+1. Alle Notizen exportieren (Weg A, B oder beides, Abschnitt 10) und in die App holen (Abschnitt 10, „Dateien in die App holen“). Am iPhone dabei auf die Dateiauswahl achten (Prüfliste).
+2. Die **Vorschau** prüfen: Zahl der Notizen, Listen, Aufgaben. Bei Bedarf unter „Zuordnung und Zerlegung“ umstellen.
+3. Importieren. Die App legt vorher von selbst eine Sicherung an.
+4. Stichproben: ein paar Listen öffnen, einmal suchen, „Alle Aufgaben“ ansehen.
+5. Warten, bis die Wolke einen Haken zeigt, und in Google Drive nachsehen, ob die neuen Listen im Ordner „Gedankenwelt“ liegen.
+6. **Die Apple-Notizen erst löschen, wenn alles stimmt** – und der Abgleich mit Drive einen Haken zeigt.
+
+**Geklappt, wenn:** die Stichproben stimmen, die Suche die importierten Notizen findet und die Wolke einen Haken zeigt.
+**Bei Problemen:** Liste „Der Import“ weiter unten. Ein Import lässt sich rückgängig machen.
+
+### Prüfliste zum Abhaken
+
+Alles hier ist bisher nur am Laptop, mit simuliertem Drive/Kalender oder mit der Safari-Engine am Laptop (WebKit) getestet, nie am echten iPhone. Nicht abhakbare Punkte bitte an Claude melden.
+
+**Safari und Bedienung am iPhone**
+- [ ] Die App startet ohne Browserleiste, oben ist die Uhrzeit lesbar, die Home-Leiste unten verdeckt nichts.
+- [ ] Hell und Dunkel sehen richtig aus (Zahnrad → Darstellung).
+- [ ] In einer Liste schreiben: einmal Enter = neue Zeile, zweimal Enter = neue Notiz. Die Tastatur bleibt dabei offen.
+- [ ] Die Zeile, in der du tippst, verschwindet nicht hinter der Tastatur.
+- [ ] `#` tippen: Ein Tag lässt sich im Dropdown gut mit dem Finger treffen.
+- [ ] In einer Notiz die Knöpfe **In den Papierkorb** und **Verschieben nach …** antippen: Sie reagieren beim ersten Tipp (in Etappe B für Safari repariert).
+- [ ] Eine Notiz am Griff verschieben (Ziehen).
+- [ ] **+ Neu** auf der Startseite: Das Eingabe-Blatt für To-dos öffnet sich, alle Felder sind gut zu treffen, „Anlegen“ klappt. Ein Tipp auf ein To-do öffnet es zum Ändern.
+- [ ] „Alle Aufgaben“: Filter-Chips antippen.
+- [ ] Suche mit einem Tippfehler findet die richtige Notiz; Antippen springt zur Stelle.
+
+**Drive am iPhone**
+- [ ] Am iPhone eine Notiz schreiben → nach kurzer Zeit erscheint sie am Laptop (dort „Jetzt abgleichen“).
+- [ ] Am Laptop eine Notiz ändern → sie erscheint am iPhone.
+- [ ] Am iPhone eine Notiz löschen → sie ist am Laptop im Papierkorb.
+
+**Kalender und Erinnerungen**
+- [ ] Mitteilung der Probe-Aufgabe kam pünktlich (Schritt 4).
+- [ ] Eine Aufgabe mit Uhrzeit am iPhone verschieben → der Termin im Google Kalender wandert mit.
+- [ ] Eine wiederkehrende Aufgabe (z. B. „Wochenplanung“) abhaken → der Termin wandert auf das nächste Datum (auch am Laptop noch nie beobachtet).
+- [ ] Mitteilung „Tagebuch schreiben“ kam (Schritt 4).
+
+**Tagebuch am iPhone**
+- [ ] Wischen zwischen den Tagen.
+- [ ] Kalender-Symbol zum Nachtragen eines früheren Tags.
+- [ ] Gewohnheiten antippen.
+- [ ] Ort eintippen → **Karte** öffnet Apple Karten.
+
+**Offline am iPhone**
+- [ ] Flugmodus an, App ganz schließen und neu öffnen: Die Notizen sind da, die Wolke ist durchgestrichen.
+- [ ] Offline eine Notiz schreiben, Flugmodus aus: Die Wolke zeigt nach kurzer Zeit wieder einen Haken, die Notiz ist am Laptop.
+
+**Diagnose-Bericht am iPhone**
+- [ ] „Bericht kopieren“ meldet Erfolg, und der Bericht lässt sich woanders einfügen (Schritt 5). Klappt das Kopieren nicht, sagt die App, dass du ihn von Hand markieren sollst – dann das versuchen und melden.
+
+**Import (Teil 2)**
+- [ ] Kurzbefehl läuft (Schritt 7).
+- [ ] Dateiauswahl am iPhone: `.md`- und `.txt`-Dateien lassen sich antippen (nicht ausgegraut).
+- [ ] Dateiauswahl am iPhone: Mehrere Dateien lassen sich auf einmal wählen.
+- [ ] Importierte Notizen kommen im echten Google Drive an (Schritt 9).
+
+### Wenn etwas nicht klappt
+
+**Immer zuerst:** Diagnose-Bericht kopieren und an Claude (siehe Anfang dieses Abschnitts).
 
 **Der Abgleich:** Abschnitt 7, „Wenn etwas nicht abgleicht“.
 
 **Der Import:**
 
-1. Eine Datei lässt sich am iPhone nicht auswählen (ausgegraut): Weg C benutzen (Text kopieren und einfügen) und mir Bescheid geben.
-2. Checklisten kommen als normale Notizen an, oder Aufzählungspunkte als Aufgaben: nicht importieren, sondern mir eine Beispieldatei geben. Das behebt eine Zeile in der Marker-Tabelle.
+1. Eine Datei lässt sich am iPhone nicht auswählen (ausgegraut): Weg C benutzen (Text kopieren und einfügen) und Claude Bescheid geben.
+2. Checklisten kommen als normale Notizen an, oder Aufzählungspunkte als Aufgaben: nicht importieren, sondern Claude eine Beispieldatei geben. Das behebt eine Zeile in der Marker-Tabelle.
 3. Zu viele oder zu wenige Notizen: in der Vorschau unter „Zuordnung und Zerlegung“ den Trennmodus umstellen.
 4. Schon importiert und es stimmt nicht: Zahnrad → „Import aus Apple Notizen“ → **Rückgängig**. Alles aus diesem Import liegt dann 30 Tage im Papierkorb.
 5. Letzter Ausweg: „Sicherung vor dem letzten Import“ herunterladen und über „Import aus ZIP“ einspielen. Das ersetzt den ganzen Stand der App durch den von vor dem Import.
@@ -591,10 +659,25 @@ Erst **nach** der Google-Einrichtung (Schritte 1 bis 5), damit die importierten 
 1. Hat die Aufgabe eine **Uhrzeit**? Ohne Uhrzeit gibt es keinen Termin.
 2. Steht der Termin im Google Kalender unter „Gedankenwelt“? Wenn nein: In der App die Wolke antippen → „Jetzt abgleichen“. Steht dort ein bernsteinfarbener Hinweis zu den Erinnerungen, sagt er, was fehlt.
 3. Fehlt auf einem Gerät die Kalender-Berechtigung: Zahnrad → Erinnerungen → erneut aktivieren.
-4. Der Termin steht im Kalender, aber es kommt keine Mitteilung: Das liegt dann am Gerät – Mitteilungen der Kalender-App, Fokus-Modus, am Laptop der offene Kalender-Tab (Schritte 5 und 6).
+4. Der Termin steht im Kalender, aber es kommt keine Mitteilung: Das liegt dann am Gerät – Mitteilungen der Google-Kalender-App, Fokus-Modus (Schritt 4), am Laptop der offene Kalender-Tab (Anhang).
 5. Stimmt im Kalender etwas nicht (doppelt, veraltet, verwaist): Zahnrad → Erinnerungen → **Erinnerungen neu aufbauen**.
 6. Den Kalender „Gedankenwelt“ versehentlich im Google Kalender gelöscht: Die App legt ihn beim nächsten Abgleich neu an und trägt alle offenen Aufgaben mit Uhrzeit wieder ein.
-7. Hilft nichts: **Kalender-Selbsttest** starten und mir die Meldungen schicken.
+7. Hilft nichts: **Kalender-Selbsttest** starten und Claude den Diagnose-Bericht schicken (er enthält das Ergebnis des Selbsttests).
+
+### Anhang
+
+**Warum die Google-Kalender-App und nicht Apples Kalender?** Einen belastbaren Vergleich habe ich nicht gefunden (Stand 16. Nov 2026), nur Erfahrungsberichte. Die sprechen für die Google-App: Apples Kalender holt Google-Termine in Abständen ab und nicht sofort; Nutzer und ein Entwickler berichten von 30 Sekunden bis mehreren Minuten Verzögerung und von langsamem Abgleich ([Apple-Entwicklerforum](https://developer.apple.com/forums/thread/766375), [Apple-Forum](https://discussions.apple.com/thread/255205067)). Bei einer Aufgabe, die du kurz vor ihrer Uhrzeit anlegst oder verschiebst, käme die Erinnerung dann zu spät oder gar nicht. Das ist eine Einschätzung aus Berichten, keine Messung.
+
+**Wenn du trotzdem Apples Kalender nutzen willst:** iPhone-Einstellungen → Kalender → Accounts → Google-Konto hinzufügen, „Kalender“ einschalten. Zusätzliche Kalender wie „Gedankenwelt“ gibst du für Apple-Geräte unter <https://calendar.google.com/calendar/syncselect> frei (Haken bei „Gedankenwelt“ setzen, speichern). Diesen Weg kenne ich aus früheren Google-Anleitungen; ich habe ihn für diese README nicht neu nachgeprüft.
+
+**Benachrichtigungen am Laptop (Chrome unter Ubuntu) – nicht nötig** (deine Wahl, 20. Nov 2026). Die Anleitung bleibt für den Fall, dass sich das ändert. Quelle: [Google-Hilfe „Fehlende Kalender-Benachrichtigungen“](https://support.google.com/calendar/answer/12200012), Stand 16. Nov 2026.
+
+1. <https://calendar.google.com> in Chrome öffnen → Zahnrad → **Einstellungen** → links unter **Allgemein** → **Benachrichtigungseinstellungen** → **Desktop-Benachrichtigungen** wählen.
+2. Fragt Chrome, ob calendar.google.com Benachrichtigungen zeigen darf: **Zulassen**. Nachträglich: Schloss-Symbol links neben der Adresse → Benachrichtigungen → Zulassen.
+3. **Der Kalender muss in einem Tab offen sein**, sonst erscheint am Laptop nichts. Am einfachsten: den Tab anpinnen (Rechtsklick auf den Tab → „Anpinnen“).
+4. Kommt trotzdem nichts: In die Adresszeile `chrome://flags/#enable-system-notifications` eingeben, die Einstellung umschalten, Chrome neu starten. Google nennt das ausdrücklich für Linux. Prüfe außerdem in den Ubuntu-Einstellungen → Benachrichtigungen, dass Chrome erlaubt ist und „Nicht stören“ aus ist.
+
+Unter Ubuntu selbst habe ich das nicht ausprobiert.
 
 ---
 
@@ -730,7 +813,7 @@ Liegt dieselbe Notiz in beiden Formen vor (gleicher Titel, Groß- und Kleinschre
 - **iPhone:** „Dateien auswählen“ öffnet die Dateien-App. Dort den Ordner öffnen, oben rechts auf die drei Punkte → **Auswählen**, alle Dateien antippen, **Öffnen**.
 - **Laptop:** „Dateien auswählen“ oder Dateien und Ordner auf die Seite ziehen.
 
-Die Dateiauswahl hat bewusst **keinen Filter für Dateitypen**. Der Grund: iOS graut Dateien aus, deren Typ es dem Filter nicht zuordnen kann, und Safari kommt mit Dateiendungen im Filter schlecht zurecht ([caniuse](https://www.caniuse.com/input-file-accept), [Bericht von WriteFreely](https://writefreely.org/issues/334), [WebKit-Fehler 229456](https://bugs.webkit.org/show_bug.cgi?id=229456), Stand 17. Nov 2026). Ohne Filter ist alles auswählbar; was keine `.md`- oder `.txt`-Datei ist, sortiert die App selbst aus. Der Preis: Am iPhone erscheint vor der Dateien-App möglicherweise ein kleines Menü („Fotomediathek“, „Foto aufnehmen“, „Dateien auswählen“). Ob das am echten iPhone so klappt, steht auf der Liste „Später erledigen“.
+Die Dateiauswahl hat bewusst **keinen Filter für Dateitypen**. Der Grund: iOS graut Dateien aus, deren Typ es dem Filter nicht zuordnen kann, und Safari kommt mit Dateiendungen im Filter schlecht zurecht ([caniuse](https://www.caniuse.com/input-file-accept), [Bericht von WriteFreely](https://writefreely.org/issues/334), [WebKit-Fehler 229456](https://bugs.webkit.org/show_bug.cgi?id=229456), Stand 17. Nov 2026). Ohne Filter ist alles auswählbar; was keine `.md`- oder `.txt`-Datei ist, sortiert die App selbst aus. Der Preis: Am iPhone erscheint vor der Dateien-App möglicherweise ein kleines Menü („Fotomediathek“, „Foto aufnehmen“, „Dateien auswählen“). Ob das am echten iPhone so klappt, steht auf der Prüfliste in Abschnitt 9, „Einrichtungstag“.
 
 ### Wie aus einer Apple-Notiz Listen und Notizen werden
 
@@ -872,7 +955,7 @@ Vor dem Bauen mit ihm klären:
 - **Kalender:** Sollen Priorität oder Stand im Termin stehen, und bekommt die Deadline eine eigene Erinnerung?
 - **Dateiformat:** Neue Felder müssen in den Metadaten-Kommentar der Drive-Dateien (wie `faellig:`), damit sie zwischen Laptop und iPhone abgleichen. Ältere Dateien ohne die Felder müssen weiter lesbar bleiben.
 
-Der Kalender-Test aus Abschnitt 9, Schritt 4, Punkt 4 ist am 20. Nov 2026 nachgeholt.
+Der Kalender-Test mit einer echten Aufgabe ist am 20. Nov 2026 nachgeholt (Abschnitt 9, „Schon erledigt“).
 
 ## 12. Notizen mit Namen und kompakte Listen
 
@@ -939,7 +1022,7 @@ Ein eigener Bereich für tägliche Einträge (KONZEPT.md, Abschnitt 13). Gebaut 
 - **Voraussetzung:** Die Erinnerungen der App müssen aktiviert sein (Einstellungen → Erinnerungen); sonst steht ein Hinweis unter dem Schalter.
 - **Speicherort:** Auch diese Einstellung liegt in `_Tagebuch/_tagebuch.json` (Schutz vor älteren App-Versionen) und gilt auf allen Geräten.
 - **Grenze:** Die Erinnerung kommt jeden Tag, auch wenn du an dem Tag schon geschrieben hast. Der Kalender kann das nicht wissen.
-- Geprüft: Tests (genau ein Serientermin, Uhrzeit ändern, ausschalten, zwei Geräte gleichzeitig, „Neu aufbauen“ räumt ihn nicht weg, von Hand gelöscht; Google-Format mit `RRULE:FREQ=DAILY` hin und zurück; Dateiformat). Im Browser mit simuliertem Kalender: einschalten, Uhrzeit ändern, ausschalten. Nicht geprüft: mit dem echten Google Kalender und am iPhone (Abschnitt 9, Schritt 5, Punkt 5).
+- Geprüft: Tests (genau ein Serientermin, Uhrzeit ändern, ausschalten, zwei Geräte gleichzeitig, „Neu aufbauen“ räumt ihn nicht weg, von Hand gelöscht; Google-Format mit `RRULE:FREQ=DAILY` hin und zurück; Dateiformat). Im Browser mit simuliertem Kalender: einschalten, Uhrzeit ändern, ausschalten. Nicht geprüft: mit dem echten Google Kalender und am iPhone (Abschnitt 9, Schritt 4, Punkt 5).
 
 ### Ort des Tages (22. Nov 2026)
 
@@ -1039,7 +1122,7 @@ Auftrag: `~/Downloads/PHASE-6.md`. Was daran überholt ist, steht in `CLAUDE.md`
 - **Etappe C – §4 Leistung, §6 Einrichtungstag, §7 Aufräumen, §8 Zusammenfassung** (begonnen 4. Dez 2026). Plan in fünf Schritten:
   - [x] C1. Leistung gemessen, Engpass beim Tippen in großen Listen behoben (siehe „Etappe C: Ergebnisse“)
   - [x] C2. Diagnose-Bericht (Einstellungen → Diagnose, Knopf „Bericht kopieren“, ohne Notizinhalt), 4. Dez 2026
-  - [ ] C3. Anleitung für den Einrichtungstag (Abschnitt 9 umbauen) und Prüfliste zum Abhaken
+  - [x] C3. Anleitung für den Einrichtungstag (Abschnitt 9 umgebaut: Schritte 1–9 mit Dauer, Erfolgszeichen und „bei Problemen“, dazu Prüfliste zum Abhaken), 4. Dez 2026
   - [ ] C4. Aufräumen: toter Code, Kommentare, README, `KONZEPT.md` (Abschnitt 6 → „Planer“, nur nach Rückfrage)
   - [ ] C5. Zusammenfassung von Phase 6
 
