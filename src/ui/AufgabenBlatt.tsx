@@ -118,25 +118,34 @@ export function AufgabenBlatt({
               {tag(heute, 'Heute')}
               {tag(verschiebeDatum(heute, 1), 'Morgen')}
               {tag(verschiebeDatum(heute, 7), 'In 1 Woche')}
-              <input
-                type="date"
-                className="blatt-datum"
-                aria-label="Datum"
-                value={datum}
-                onChange={(e) => setDatum(e.target.value)}
-              />
+              <span className="blatt-mit-leeren blatt-datum">
+                <input type="date" aria-label="Datum" value={datum} onChange={(e) => setDatum(e.target.value)} />
+                {datum && (
+                  <Leeren
+                    beschriftung="Datum entfernen"
+                    onLeeren={() => {
+                      // Ohne Datum gibt es keine Uhrzeit.
+                      setDatum('');
+                      setUhrzeit('');
+                    }}
+                  />
+                )}
+              </span>
             </div>
           </Feld>
 
           <div className="blatt-zwei">
             <Feld titel="Uhrzeit (optional)">
-              <input
-                type="time"
-                aria-label="Uhrzeit"
-                value={uhrzeit}
-                disabled={!datum}
-                onChange={(e) => setUhrzeit(e.target.value)}
-              />
+              <span className="blatt-mit-leeren">
+                <input
+                  type="time"
+                  aria-label="Uhrzeit"
+                  value={uhrzeit}
+                  disabled={!datum}
+                  onChange={(e) => setUhrzeit(e.target.value)}
+                />
+                {uhrzeit && datum && <Leeren beschriftung="Uhrzeit entfernen" onLeeren={() => setUhrzeit('')} />}
+              </span>
             </Feld>
             {datum && uhrzeit && (
               <Feld titel="Erinnerung">
@@ -295,6 +304,18 @@ export function AufgabenBlatt({
         />
       )}
     </Dialog>
+  );
+}
+
+/**
+ * „×“ zum Leeren eines Datums- oder Uhrzeitfelds. Nötig, weil „Zurücksetzen“ im Datumsrad des
+ * iPhones auf den Wert beim Öffnen zurückspringt statt auf „leer“ (README Abschnitt 9, Prüfliste).
+ */
+function Leeren({ beschriftung, onLeeren }: { beschriftung: string; onLeeren: () => void }) {
+  return (
+    <button type="button" className="blatt-leeren" aria-label={beschriftung} title={beschriftung} onClick={onLeeren}>
+      ×
+    </button>
   );
 }
 

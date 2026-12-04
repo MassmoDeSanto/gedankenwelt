@@ -14,7 +14,7 @@ async function legeAn(
   await page.getByRole('button', { name: 'Neu' }).click();
   const blatt = page.getByRole('dialog', { name: 'Neues To-do' });
   await blatt.getByRole('textbox', { name: 'Was ist zu tun?' }).fill(text);
-  if (datum) await blatt.getByLabel('Datum').fill(datum);
+  if (datum) await blatt.getByLabel('Datum', { exact: true }).fill(datum);
   if (prio) await blatt.getByRole('button', { name: prio, exact: true }).click();
   if (liste) await blatt.getByRole('combobox', { name: 'Liste' }).selectOption({ label: liste });
   await blatt.getByRole('button', { name: 'Anlegen' }).click();
@@ -93,6 +93,35 @@ test('To-do ändern: Text, Stand, Liste; Löschen mit Rückfrage', async ({ page
   await frage.getByRole('button', { name: 'In den Papierkorb' }).click();
   await expect(kachel(page, 'Steuer abgeben')).toHaveCount(0);
   await expect(page.getByText('nichts offen')).toBeVisible();
+});
+
+test('Datum und Uhrzeit lassen sich mit „×“ wieder leeren', async ({ page }) => {
+  // Am iPhone springt „Zurücksetzen“ im Datumsrad nur auf den alten Wert zurück – darum das „×“.
+  await page.goto('/#/');
+  const tag = await datumIn(page, 3);
+  await legeAn(page, 'Zahnarzt anrufen', { datum: tag });
+  await kachel(page, 'Zahnarzt anrufen').getByRole('button', { name: 'Zahnarzt anrufen' }).click();
+  const blatt = page.getByRole('dialog', { name: 'To-do ändern' });
+  const datum = blatt.getByLabel('Datum', { exact: true });
+  const uhrzeit = blatt.getByLabel('Uhrzeit', { exact: true });
+  await expect(datum).toHaveValue(tag);
+  await uhrzeit.fill('09:30');
+
+  await blatt.getByRole('button', { name: 'Uhrzeit entfernen' }).click();
+  await expect(uhrzeit).toHaveValue('');
+  await expect(datum).toHaveValue(tag);
+  await expect(blatt.getByRole('button', { name: 'Uhrzeit entfernen' })).toHaveCount(0);
+
+  // Datum entfernen nimmt die Uhrzeit mit.
+  await uhrzeit.fill('10:00');
+  await blatt.getByRole('button', { name: 'Datum entfernen' }).click();
+  await expect(datum).toHaveValue('');
+  await expect(uhrzeit).toHaveValue('');
+  await expect(uhrzeit).toBeDisabled();
+  await blatt.getByRole('button', { name: 'Speichern' }).click();
+
+  await kachel(page, 'Zahnarzt anrufen').getByRole('button', { name: 'Zahnarzt anrufen' }).click();
+  await expect(blatt.getByLabel('Datum', { exact: true })).toHaveValue('');
 });
 
 test('tägliche Wiederholung: Abhaken schiebt auf morgen, Rückgängig zurück', async ({ page }) => {

@@ -65,7 +65,7 @@ test('Erinnerung: Aufgabe mit Uhrzeit wird Termin im simulierten Kalender', asyn
   const blatt = page.getByRole('dialog', { name: 'Neues To-do' });
   await blatt.getByRole('textbox', { name: 'Was ist zu tun?' }).fill('Zahnarzt anrufen');
   await blatt.getByRole('button', { name: 'Morgen' }).click();
-  await blatt.getByLabel('Uhrzeit').fill('09:30');
+  await blatt.getByLabel('Uhrzeit', { exact: true }).fill('09:30');
   await blatt.getByRole('combobox', { name: 'Erinnerung' }).selectOption({ label: '15 Minuten vorher' });
   await blatt.getByRole('button', { name: 'Anlegen' }).click();
 

@@ -3240,6 +3240,33 @@ a.tb-zelle:hover {
   flex: 1 1 140px;
 }
 
+/* Datums- bzw. Uhrzeitfeld mit „×“ zum Leeren daneben */
+.blatt-mit-leeren {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.blatt-mit-leeren input {
+  flex: 1;
+  min-width: 0;
+}
+
+.blatt-leeren {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  border-radius: 22px;
+  background: var(--chip);
+  color: var(--gedaempft);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.blatt-leeren:hover {
+  color: var(--text);
+}
+
 .blatt-segment {
   display: flex;
   padding: 3px;
