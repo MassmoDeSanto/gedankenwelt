@@ -1128,7 +1128,8 @@ Auftrag: `~/Downloads/PHASE-6.md`. Was daran überholt ist, steht in `CLAUDE.md`
   - [x] C2. Diagnose-Bericht (Einstellungen → Diagnose, Knopf „Bericht kopieren“, ohne Notizinhalt), 4. Dez 2026
   - [x] C3. Anleitung für den Einrichtungstag (Abschnitt 9 umgebaut: Schritte 1–9 mit Dauer, Erfolgszeichen und „bei Problemen“, dazu Prüfliste zum Abhaken), 4. Dez 2026
   - [x] C4. Aufräumen, 21. Dez 2026: unbenutzter Code entfernt (`setzeAufgabe`, `aufgabenZusammenfassung`, `KaestchenSymbol`, `istUlid`, Gestaltung der alten Aufgaben-Eingabezeile), Kommentare zur alten To-do-Box berichtigt, README-Kopf und Abschnitt 6 nachgeführt, Prüfliste abgehakt, `KONZEPT.md` Abschnitt 6 auf „Planer“ nachgetragen (liegt außerhalb des Repos)
-  - [ ] C5. Zusammenfassung von Phase 6
+  - [x] C5. Zusammenfassung von Phase 6, 21. Dez 2026 (siehe „Zusammenfassung Phase 6“ unten)
+  - **Etappe C und damit Phase 6 abgeschlossen am 21. Dez 2026.**
 
 ### Etappe A: Ergebnisse
 
@@ -1325,6 +1326,38 @@ Auftrag: `~/Downloads/PHASE-6.md`. Was daran überholt ist, steht in `CLAUDE.md`
 *Fehlerprotokoll* (`src/db/fehlerprotokoll.ts`): Die App merkt sich die letzten 20 Fehler im `localStorage` dieses Geräts, schon bereinigt. Quellen: Speichern in der Browser-Datenbank, Abgleich, Kalender, Start der App, Kalender-Selbsttest und unerwartete Fehler. Derselbe Fehler innerhalb einer Minute zählt nur einmal. Nach dem Kopieren lässt sich die Liste mit „… Fehlermeldungen vergessen“ leeren.
 
 *Kopieren:* Erst über die Zwischenablage-Schnittstelle der Browser. Verweigert der Browser sie (so in der Vorschau der Claude-App), nimmt die App den älteren Kopierbefehl. Klappt beides nicht, sagt die Meldung, dass man den Bericht von Hand markieren soll. Am echten iPhone noch nicht geprüft (gehört zum Einrichtungstag).
+
+### Zusammenfassung Phase 6 (21. Dez 2026)
+
+Phase 6 hat keine neuen Funktionen gebracht, sondern die App für den echten Einsatz abgesichert. Einzelheiten stehen jeweils in „Etappe A/B/C: Ergebnisse“ oben.
+
+**Gefundene und behobene Fehler**
+- Eine beschädigte `_meta.json` in Drive wurde still übergangen; dabei konnten Listen aus dem Papierkorb als „endgültig gelöscht“ verschwinden (Etappe A).
+- Schlug das Speichern im Browser fehl, merkte man es nicht – die Änderung war nach dem Schließen weg. Jetzt gibt es eine Meldung (Etappe A).
+- Safari: „In den Papierkorb“ und „Verschieben nach …“ an einer Notiz reagierten am Handy nicht (Etappe B).
+- Bedienbarkeit: fehlender Hauptbereich und fehlende Hauptüberschriften, mehrere Farben unter dem Mindestkontrast (WCAG AA), „1 Einträge“ (Etappe B).
+- Tippen in einer Liste mit 2.000 Notizen war zäh: 196 ms je Buchstabe, jetzt 25 ms (Etappe C).
+- iPhone: Datum und Uhrzeit im Eingabe-Blatt ließen sich nicht leeren, jetzt mit „ד (Einrichtungstag, 4. Dez 2026, Abschnitt 16).
+
+**Was jetzt zusätzlich schützt**
+- Formatversion in allen Drive-Dateien: Eine ältere App überschreibt nie Dateien einer neueren.
+- Unlesbare Dateien in Drive werden nicht überschrieben, sondern gemeldet und gesichert.
+- Content-Security-Policy: Die veröffentlichte App darf nur mit Google reden und keine fremden Skripte laden.
+- 74 Ende-zu-Ende-Tests (Chromium und WebKit) laufen bei jedem Hochladen; schlägt einer fehl, wird nicht veröffentlicht. Dazu 393 Logik-Tests.
+- Diagnose-Bericht mit Fehlerprotokoll (ohne Notizinhalt) und die Anleitung für den Einrichtungstag (Abschnitt 9).
+
+**Messwerte** (20.000 erfundene Notizen, Chromium am Laptop): Start 1,2–1,3 s (Ziel unter 2 s), Suche 30 ms je Tastendruck (Ziel unter 100 ms), Scrollen flüssig, Tippen 25 ms je Buchstabe. Tabelle unter „Etappe C: Ergebnisse“.
+
+**Sicherheitsdurchsicht**
+- Was die App im Browser mitbringt: **0 bekannte Lücken** (`npm audit --omit=dev`, erneut geprüft am 21. Dez 2026).
+- Markdown-Anzeige gegen eingeschleustes HTML und Skripte getestet; Anmelde-Schlüssel in `localStorage` bewusst belassen und begründet; keine Geheimnisse und keine echten Notizen im Repo oder im Git-Verlauf.
+- Nur in den Bauwerkzeugen (laufen beim Bauen am Laptop und bei GitHub, landen nicht in der App): die bekannten Meldungen zu `glob`/`minimatch` (moderat) und **neu seit dem 24. Nov 2026** eine als „kritisch“ eingestufte Meldung zu `cross-spawn` (über `vite-plugin-pwa` → `workbox-build` → `glob`). Sie betrifft nur Windows. `npm audit fix` (ohne `--force`) bietet eine Reparatur an; noch nicht eingespielt.
+
+**Weiterhin ungetestet**
+- Echte Exportdateien aus Apple Notizen, der Kurzbefehl, die Dateiauswahl am iPhone und importierte Notizen im echten Drive – das ist Teil 2 des Einrichtungstags (Abschnitt 9).
+- Benachrichtigungen am Laptop (bewusst nicht eingerichtet).
+- Sehr große Listen (2.000 Notizen) öffnen in etwa 0,75 s; schneller ginge nur mit einem großen Umbau, bewusst nicht gemacht.
+- Bewusst so: Wird dieselbe Notiz auf zwei Geräten gleichzeitig geändert, gewinnt die neuere Fassung; eine Konflikt-Kopie gibt es nicht.
 
 ## 16. Wünsche aus dem Alltag (ab 4. Dez 2026)
 
