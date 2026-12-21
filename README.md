@@ -2,7 +2,7 @@
 
 Persönliche Notiz-App für kurze Gedanken, Aufgaben und längere Texte. Sie läuft als Web-App im Browser.
 
-**Stand: Phase 4 gebaut.** Wiederkehrende Aufgaben sind fertig und geprüft. Der Abgleich mit Google Drive (Phase 2) und die Erinnerungen über den Google Kalender (Phase 3) sind gebaut und mit simuliertem Drive und simuliertem Kalender geprüft, aber **noch nie gegen das echte Google gelaufen** und nicht am iPhone getestet. Stand 17. Nov 2026: Google Cloud eingerichtet, Laptop verbunden, Drive-Abgleich und Kalender-Selbsttest laufen gegen das echte Google. Offen sind das iPhone und der Import (Abschnitt 9). Als Nächstes geplant: ein überarbeitetes To-do-Feld (Abschnitt 11). Der Import aus Apple Notizen (Phase 4) ist gebaut und mit **erfundenen** Testdateien geprüft, aber noch nie mit echten Exportdateien. Alles, was du später tun musst, steht als Anleitung zum Abarbeiten in Abschnitt 9, „Einrichtungstag“.
+**Stand: 21. Dez 2026.** Gebaut sind Phasen 1–4 (Schreiben, Suche, Listen, Google-Drive-Abgleich, Erinnerungen über den Google Kalender, wiederkehrende Aufgaben, Import aus Apple Notizen), dazu To-do-Feld mit Eingabe-Blatt (Abschnitte 11 und 16), Notizen mit Namen (12), Tagebuch (13), Design „Planer“ (14) und die Härtung aus Phase 6 (15). Laptop und iPhone sind mit dem echten Google verbunden und geprüft (Abschnitt 9, Teil 1). **Noch offen:** der Import der echten Apple-Notizen (Abschnitt 9, Teil 2). Ältere Abschnitte beschreiben den Stand zur Zeit ihres Baus; was sich später geändert hat, steht in den neueren Abschnitten.
 
 ---
 
@@ -135,9 +135,9 @@ Fährst du mit der Maus über eine Notiz (oder klickst hinein), erscheinen recht
 - Listen: Eingang (fest), beliebig tiefe Unterlisten, anlegen, umbenennen, verschieben, anheften, Tagesgedanke-Schalter, löschen
 - Aufgaben: `[ ]` oder Kästchen-Knopf, abhaken, Fälligkeit mit Datum und optionaler Uhrzeit
 - Suche: fehlertolerant, Wortanfang, Hervorhebung, alle Filter
-- Startseite: Suchfeld, Gedanke des Tages, To-do-Box mit Sammelansicht, großer Gedankenwelt-Knopf
+- Startseite: Suchfeld, Gedanke des Tages, To-do-Box mit Sammelansicht, großer Gedankenwelt-Knopf (die To-do-Box ist seit dem 4. Dez 2026 durch das Aufgaben-Raster mit Eingabe-Blatt ersetzt, Abschnitt 16)
 - Gedankenwelt und Listenansicht mit Kacheln und Unterkacheln, Notizen umsortieren und verschieben
-- Design „Nachtlabor“, dunkel als Standard, heller Modus umschaltbar, Schriften lokal eingebunden
+- Design „Nachtlabor“, dunkel als Standard, heller Modus umschaltbar, Schriften lokal eingebunden (seit 23. Nov 2026 abgelöst durch „Planer“, Abschnitt 14)
 - Papierkorb: 30 Tage, Wiederherstellen, Leeren
 - Markdown-Format als „Export als ZIP“ und „Import aus ZIP“
 - Beispieldaten
@@ -189,11 +189,14 @@ Fährst du mit der Maus über eine Notiz (oder klickst hinein), erscheinen recht
 |---|---|
 | `src/modell/` | Datentypen (Notiz, Liste) und ID-Erzeugung |
 | `src/logik/` | Regeln ohne Oberfläche und ohne Datenbank, mit Tests (`*.test.ts`) |
+| `src/logik/abgleich/` | Abgleich mit Google Drive: Zusammenführen, Abgleich-Runde, simuliertes Drive für Tests |
+| `src/logik/kalender/` | Erinnerungen: Aufgaben → Termine, simulierter Kalender für Tests |
 | `src/logik/import/` | Import aus Apple Notizen: Kopf lesen, bereinigen, zerlegen, Marker-Tabelle, erfundene Testdateien |
-| `src/db/` | Speicherung im Browser, alle Daten-Änderungen, Beispieldaten |
+| `src/db/` | Speicherung im Browser, alle Daten-Änderungen, Anbindung an Google (Anmeldung, Drive, Kalender), Diagnose-Bericht, Beispieldaten |
 | `src/ui/` | Oberfläche (React-Komponenten) und `stil.css` |
+| `e2e/` | Ende-zu-Ende-Tests mit Playwright (Chromium und WebKit), Abschnitt 15 |
 | `public/` | Symbole der App und Startbilder fürs iPhone |
-| `werkzeuge/` | Skript, das die Symbole und Startbilder erzeugt (nur nötig, wenn sich das Symbol ändert) |
+| `werkzeuge/` | `symbole.py` erzeugt Symbole und Startbilder (nur nötig, wenn sich das Symbol ändert); `kontraste.mjs` prüft die Farben auf Lesbarkeit (WCAG AA) |
 
 Phase 2 kann `src/logik/markdown.ts` unverändert für Google Drive benutzen: Es wandelt den Datenbestand in Dateien (Pfad + Text) um und zurück.
 
@@ -597,43 +600,43 @@ Erst **nach** Teil 1, damit die importierten Notizen gleich in deinem Drive gesi
 
 ### Prüfliste zum Abhaken
 
-Alles hier ist bisher nur am Laptop, mit simuliertem Drive/Kalender oder mit der Safari-Engine am Laptop (WebKit) getestet, nie am echten iPhone. Nicht abhakbare Punkte bitte an Claude melden.
+Alles hier war vorher nur am Laptop, mit simuliertem Drive/Kalender oder mit der Safari-Engine am Laptop (WebKit) getestet. **Teil 1 am echten iPhone bestanden am 4. Dez 2026** (abgehakt); offen sind nur noch die Punkte zum Import. Nicht abhakbare Punkte bitte an Claude melden.
 
 **Safari und Bedienung am iPhone**
-- [ ] Die App startet ohne Browserleiste, oben ist die Uhrzeit lesbar, die Home-Leiste unten verdeckt nichts.
-- [ ] Hell und Dunkel sehen richtig aus (Zahnrad → Darstellung).
-- [ ] In einer Liste schreiben: einmal Enter = neue Zeile, zweimal Enter = neue Notiz. Die Tastatur bleibt dabei offen.
-- [ ] Die Zeile, in der du tippst, verschwindet nicht hinter der Tastatur.
-- [ ] `#` tippen: Ein Tag lässt sich im Dropdown gut mit dem Finger treffen.
-- [ ] In einer Notiz die Knöpfe **In den Papierkorb** und **Verschieben nach …** antippen: Sie reagieren beim ersten Tipp (in Etappe B für Safari repariert).
-- [ ] Eine Notiz am Griff verschieben (Ziehen).
-- [ ] **+ Neu** auf der Startseite: Das Eingabe-Blatt für To-dos öffnet sich, alle Felder sind gut zu treffen, „Anlegen“ klappt. Ein Tipp auf ein To-do öffnet es zum Ändern.
-- [ ] „Alle Aufgaben“: Filter-Chips antippen.
-- [ ] Suche mit einem Tippfehler findet die richtige Notiz; Antippen springt zur Stelle.
+- [x] Die App startet ohne Browserleiste, oben ist die Uhrzeit lesbar, die Home-Leiste unten verdeckt nichts.
+- [x] Hell und Dunkel sehen richtig aus (Zahnrad → Darstellung).
+- [x] In einer Liste schreiben: einmal Enter = neue Zeile, zweimal Enter = neue Notiz. Die Tastatur bleibt dabei offen.
+- [x] Die Zeile, in der du tippst, verschwindet nicht hinter der Tastatur.
+- [x] `#` tippen: Ein Tag lässt sich im Dropdown gut mit dem Finger treffen.
+- [x] In einer Notiz die Knöpfe **In den Papierkorb** und **Verschieben nach …** antippen: Sie reagieren beim ersten Tipp (in Etappe B für Safari repariert).
+- [x] Eine Notiz am Griff verschieben (Ziehen).
+- [x] **+ Neu** auf der Startseite: Das Eingabe-Blatt für To-dos öffnet sich, alle Felder sind gut zu treffen, „Anlegen“ klappt. Ein Tipp auf ein To-do öffnet es zum Ändern. Das „ד leert Datum und Uhrzeit (nachgebaut am 4. Dez, am iPhone bestätigt am 21. Dez 2026).
+- [x] „Alle Aufgaben“: Filter-Chips antippen.
+- [x] Suche mit einem Tippfehler findet die richtige Notiz; Antippen springt zur Stelle.
 
 **Drive am iPhone**
-- [ ] Am iPhone eine Notiz schreiben → nach kurzer Zeit erscheint sie am Laptop (dort „Jetzt abgleichen“).
-- [ ] Am Laptop eine Notiz ändern → sie erscheint am iPhone.
-- [ ] Am iPhone eine Notiz löschen → sie ist am Laptop im Papierkorb.
+- [x] Am iPhone eine Notiz schreiben → nach kurzer Zeit erscheint sie am Laptop (dort „Jetzt abgleichen“).
+- [x] Am Laptop eine Notiz ändern → sie erscheint am iPhone.
+- [x] Am iPhone eine Notiz löschen → sie ist am Laptop im Papierkorb.
 
 **Kalender und Erinnerungen**
-- [ ] Mitteilung der Probe-Aufgabe kam pünktlich (Schritt 4).
-- [ ] Eine Aufgabe mit Uhrzeit am iPhone verschieben → der Termin im Google Kalender wandert mit.
-- [ ] Eine wiederkehrende Aufgabe (z. B. „Wochenplanung“) abhaken → der Termin wandert auf das nächste Datum (auch am Laptop noch nie beobachtet).
-- [ ] Mitteilung „Tagebuch schreiben“ kam (Schritt 4).
+- [x] Mitteilung der Probe-Aufgabe kam pünktlich (Schritt 4).
+- [x] Eine Aufgabe mit Uhrzeit am iPhone verschieben → der Termin im Google Kalender wandert mit.
+- [x] Eine wiederkehrende Aufgabe (z. B. „Wochenplanung“) abhaken → der Termin wandert auf das nächste Datum (auch am Laptop noch nie beobachtet).
+- [x] Mitteilung „Tagebuch schreiben“ kam (Schritt 4).
 
 **Tagebuch am iPhone**
-- [ ] Wischen zwischen den Tagen.
-- [ ] Kalender-Symbol zum Nachtragen eines früheren Tags.
-- [ ] Gewohnheiten antippen.
-- [ ] Ort eintippen → **Karte** öffnet Apple Karten.
+- [x] Wischen zwischen den Tagen.
+- [x] Kalender-Symbol zum Nachtragen eines früheren Tags.
+- [x] Gewohnheiten antippen.
+- [x] Ort eintippen → **Karte** öffnet Apple Karten.
 
 **Offline am iPhone**
-- [ ] Flugmodus an, App ganz schließen und neu öffnen: Die Notizen sind da, die Wolke ist durchgestrichen.
-- [ ] Offline eine Notiz schreiben, Flugmodus aus: Die Wolke zeigt nach kurzer Zeit wieder einen Haken, die Notiz ist am Laptop.
+- [x] Flugmodus an, App ganz schließen und neu öffnen: Die Notizen sind da, die Wolke ist durchgestrichen.
+- [x] Offline eine Notiz schreiben, Flugmodus aus: Die Wolke zeigt nach kurzer Zeit wieder einen Haken, die Notiz ist am Laptop.
 
 **Diagnose-Bericht am iPhone**
-- [ ] „Bericht kopieren“ meldet Erfolg, und der Bericht lässt sich woanders einfügen (Schritt 5). Klappt das Kopieren nicht, sagt die App, dass du ihn von Hand markieren sollst – dann das versuchen und melden.
+- [x] „Bericht kopieren“ meldet Erfolg, und der Bericht lässt sich woanders einfügen (Schritt 5). Klappt das Kopieren nicht, sagt die App, dass du ihn von Hand markieren sollst – dann das versuchen und melden.
 
 **Import (Teil 2)**
 - [ ] Kurzbefehl läuft (Schritt 7).
@@ -1090,7 +1093,7 @@ Die ganze App (außer dem Tagebuch) hat ein neues Aussehen bekommen: warmes Grau
 - Dringlichkeit (Datum) und Priorität sind bewusst getrennt: Farbe des Kalenderblatts = Datum, rosa Flagge = Priorität. So konkurriert Rot nie mit „wichtig“.
 - Die Reihenfolge der Aufgaben auf der Startseite bleibt wie bisher (erst Priorität, dann Fälligkeit). In „Alle Aufgaben“ wird nach Datum sortiert, bei gleichem Zeitpunkt die wichtigere zuerst.
 - Die Logik (Farbstufe, Abstandstext, Kalenderblatt, Filter, Monatsgruppen) steht mit Tests in `src/logik/aufgaben.ts`.
-- `KONZEPT.md` (Abschnitt 6 beschreibt noch „Nachtlabor“) liegt außerhalb des Repos und wurde nicht geändert; maßgeblich für das Aussehen ist jetzt dieser Abschnitt.
+- `KONZEPT.md` liegt außerhalb des Repos. Abschnitt 6 dort ist am 21. Dez 2026 auf „Planer“ nachgetragen und verweist hierher; maßgeblich für das Aussehen ist dieser Abschnitt.
 
 ### Geprüft und nicht geprüft
 - Geprüft in der Vorschau mit Beispieldaten: Laptop- und Handy-Breite, hell und dunkel; Startseite, Alle Aufgaben mit Filtern, Gedankenwelt, Listen, Einstellungen.
@@ -1124,7 +1127,7 @@ Auftrag: `~/Downloads/PHASE-6.md`. Was daran überholt ist, steht in `CLAUDE.md`
   - [x] C1. Leistung gemessen, Engpass beim Tippen in großen Listen behoben (siehe „Etappe C: Ergebnisse“)
   - [x] C2. Diagnose-Bericht (Einstellungen → Diagnose, Knopf „Bericht kopieren“, ohne Notizinhalt), 4. Dez 2026
   - [x] C3. Anleitung für den Einrichtungstag (Abschnitt 9 umgebaut: Schritte 1–9 mit Dauer, Erfolgszeichen und „bei Problemen“, dazu Prüfliste zum Abhaken), 4. Dez 2026
-  - [ ] C4. Aufräumen: toter Code, Kommentare, README, `KONZEPT.md` (Abschnitt 6 → „Planer“, nur nach Rückfrage)
+  - [x] C4. Aufräumen, 21. Dez 2026: unbenutzter Code entfernt (`setzeAufgabe`, `aufgabenZusammenfassung`, `KaestchenSymbol`, `istUlid`, Gestaltung der alten Aufgaben-Eingabezeile), Kommentare zur alten To-do-Box berichtigt, README-Kopf und Abschnitt 6 nachgeführt, Prüfliste abgehakt, `KONZEPT.md` Abschnitt 6 auf „Planer“ nachgetragen (liegt außerhalb des Repos)
   - [ ] C5. Zusammenfassung von Phase 6
 
 ### Etappe A: Ergebnisse
