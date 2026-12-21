@@ -500,6 +500,7 @@ Eine Anleitung zum Abarbeiten, Schritt für Schritt. Hier steht nur, was du selb
 - Laptop verbunden: Anmeldung, Abgleich, Ordner „Gedankenwelt“ mit lesbaren Markdown-Dateien in Drive – 17. Nov 2026
 - Erinnerungen am Laptop aktiviert, Kalender-Selbsttest ohne Fehler, „Wochenplanung“ steht einmal im Kalender „Gedankenwelt“ – 20. Nov 2026
 - Nach Phase 6, Etappe A: Abgleich und Kalender-Selbsttest mit der Content-Security-Policy geprüft – 25. Nov 2026
+- **Teil 1 (iPhone, Schritte 1–6) – erledigt am 4. Dez 2026:** App installiert, angemeldet, Abgleich, Erinnerungen (Probe-Aufgabe und Tagebuch-Erinnerung kamen pünktlich), beide Selbsttests bestanden, Prüfliste Blöcke 1–5 bestanden. Ein Fehler gefunden und behoben (Datum/Uhrzeit im Eingabe-Blatt ließ sich nicht leeren → „ד, Abschnitt 16). Diagnose-Bericht vom iPhone am 21. Dez 2026: „Still erneuern“ klappt auch nach Tagen ohne Eingabe; nach 11 Tagen Pause (16. Dez) wollte Google einmal eine Anmeldung, wie am Laptop. Keine Fehler.
 - Benachrichtigungen am Laptop: bewusst **nicht** eingerichtet, Erinnerungen kommen nur am iPhone (deine Wahl, 20. Nov 2026; Anleitung für später im Anhang unten)
 
 ### Teil 1: iPhone
