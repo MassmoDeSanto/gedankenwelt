@@ -1325,7 +1325,7 @@ Auftrag: `~/Downloads/PHASE-6.md`. Was daran überholt ist, steht in `CLAUDE.md`
 
 *Fehlerprotokoll* (`src/db/fehlerprotokoll.ts`): Die App merkt sich die letzten 20 Fehler im `localStorage` dieses Geräts, schon bereinigt. Quellen: Speichern in der Browser-Datenbank, Abgleich, Kalender, Start der App, Kalender-Selbsttest und unerwartete Fehler. Derselbe Fehler innerhalb einer Minute zählt nur einmal. Nach dem Kopieren lässt sich die Liste mit „… Fehlermeldungen vergessen“ leeren.
 
-*Kopieren:* Erst über die Zwischenablage-Schnittstelle der Browser. Verweigert der Browser sie (so in der Vorschau der Claude-App), nimmt die App den älteren Kopierbefehl. Klappt beides nicht, sagt die Meldung, dass man den Bericht von Hand markieren soll. Am echten iPhone noch nicht geprüft (gehört zum Einrichtungstag).
+*Kopieren:* Erst über die Zwischenablage-Schnittstelle der Browser. Verweigert der Browser sie (so in der Vorschau der Claude-App), nimmt die App den älteren Kopierbefehl. Klappt beides nicht, sagt die Meldung, dass man den Bericht von Hand markieren soll. Am echten iPhone geprüft am 4. Dez 2026: Kopieren und Einfügen klappen.
 
 ### Zusammenfassung Phase 6 (21. Dez 2026)
 
