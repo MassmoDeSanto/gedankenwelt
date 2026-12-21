@@ -1351,7 +1351,7 @@ Phase 6 hat keine neuen Funktionen gebracht, sondern die App für den echten Ein
 **Sicherheitsdurchsicht**
 - Was die App im Browser mitbringt: **0 bekannte Lücken** (`npm audit --omit=dev`, erneut geprüft am 21. Dez 2026).
 - Markdown-Anzeige gegen eingeschleustes HTML und Skripte getestet; Anmelde-Schlüssel in `localStorage` bewusst belassen und begründet; keine Geheimnisse und keine echten Notizen im Repo oder im Git-Verlauf.
-- Nur in den Bauwerkzeugen (laufen beim Bauen am Laptop und bei GitHub, landen nicht in der App): die bekannten Meldungen zu `glob`/`minimatch` (moderat) und **neu seit dem 24. Nov 2026** eine als „kritisch“ eingestufte Meldung zu `cross-spawn` (über `vite-plugin-pwa` → `workbox-build` → `glob`). Sie betrifft nur Windows. `npm audit fix` (ohne `--force`) bietet eine Reparatur an; noch nicht eingespielt.
+- Nur in den Bauwerkzeugen (laufen beim Bauen am Laptop und bei GitHub, landen nicht in der App): die bekannten Meldungen zu `glob`/`minimatch` (moderat) und **neu seit dem 24. Nov 2026** eine als „kritisch“ eingestufte Meldung zu `cross-spawn` (über `vite-plugin-pwa` → `workbox-build` → `glob`). Sie betrifft nur Windows. Am 21. Dez 2026 mit `npm audit fix` (ohne `--force`) behoben: `cross-spawn` 7.1.2, nur `package-lock.json` geändert; alle Tests und das Bauen bestehen. Übrig sind die 4 moderaten Meldungen zu `glob`/`minimatch`.
 
 **Weiterhin ungetestet**
 - Echte Exportdateien aus Apple Notizen, der Kurzbefehl, die Dateiauswahl am iPhone und importierte Notizen im echten Drive – das ist Teil 2 des Einrichtungstags (Abschnitt 9).
