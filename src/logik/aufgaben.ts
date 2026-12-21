@@ -1,4 +1,4 @@
-/** Auswertung der Aufgaben für die To-do-Box und die Sammelansicht. */
+/** Auswertung der Aufgaben für Startseite, Dashboard („Alle Aufgaben“) und Sammelansicht. */
 import type { Notiz, Prioritaet, Stand } from '../modell/typen';
 import { faelligDatum, tageZwischen } from './zeit';
 
@@ -57,18 +57,6 @@ export function gruppiereAufgaben(offen: Notiz[], heute: string): AufgabenGruppe
     else gruppen.demnaechst.push(n);
   }
   return gruppen;
-}
-
-/** Kurztext für die To-do-Box, z. B. „2 heute, 5 offen“. */
-export function aufgabenZusammenfassung(gruppen: AufgabenGruppen): string {
-  const offen =
-    gruppen.ueberfaellig.length + gruppen.heute.length + gruppen.demnaechst.length + gruppen.ohneDatum.length;
-  if (offen === 0) return 'nichts offen';
-  const teile: string[] = [];
-  if (gruppen.ueberfaellig.length > 0) teile.push(`${gruppen.ueberfaellig.length} überfällig`);
-  if (gruppen.heute.length > 0) teile.push(`${gruppen.heute.length} heute`);
-  teile.push(`${offen} offen`);
-  return teile.join(', ');
 }
 
 // ───────── Darstellung „Planer“: Kalenderblatt, Farbstufe und Abstand ─────────

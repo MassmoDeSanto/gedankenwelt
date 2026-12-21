@@ -182,14 +182,6 @@ function aendereNotiz(id: string, aendern: (n: Notiz, jetzt: string) => Notiz | 
   if (neu) sichereNotizen([{ ...neu, geaendert: jetzt }]);
 }
 
-/** Macht eine Notiz zur Aufgabe oder wieder zur normalen Notiz. */
-export function setzeAufgabe(id: string, istAufgabe: boolean): void {
-  aendereNotiz(id, (n) => {
-    if (istAufgabe === !!n.aufgabe) return null;
-    return { ...n, aufgabe: istAufgabe ? neueAufgabe() : null };
-  });
-}
-
 export interface Abgehakt {
   /** Die Notiz, wie sie vor dem Abhaken war – für „Rückgängig“ */
   vorher: Notiz;

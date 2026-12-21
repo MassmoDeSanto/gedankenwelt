@@ -400,7 +400,7 @@ function NotizBlockInhalt({ id, notiz, liste_id, tag, nachId, fokus, aktiv, leuc
     setFokusGesehen(fokus);
     if (fokus && !offen) setOffen(true);
   }
-  // Sprung aus Suche, Gedanke des Tages oder To-do-Box: aufgeklappt zeigen.
+  // Sprung aus Suche, Gedanke des Tages oder von den Aufgaben: aufgeklappt zeigen.
   if (leuchtet && !offen) setOffen(true);
   const teile = notiz && !tag ? nameUndRest(notiz.text) : null;
   const zu = teile !== null && !offen && !aktiv;

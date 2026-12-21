@@ -232,7 +232,6 @@ textarea {
 
 textarea:focus-visible,
 .suchfeld input:focus-visible,
-.aufgabe-neu:focus-visible,
 .dialog:focus-visible {
   outline: none;
 }
@@ -903,28 +902,6 @@ mark {
 /* Auf getönten To-do-Kästchen heben sich die Schilder mit der Kachelfarbe ab */
 :is(.stufe-ueberfaellig, .stufe-heute, .stufe-bald, .stufe-woche) :is(.flagge, .arbeit-schild) {
   background: var(--kachel);
-}
-
-/* Eingabezeile für eine neue Aufgabe unter dem Raster */
-.aufgabe-neu-kachel {
-  display: flex;
-  margin-top: 8px;
-  padding: 11px 12px;
-  border-radius: 12px;
-  background: var(--kachel);
-}
-
-.aufgabe-neu {
-  flex: 1;
-  min-width: 0;
-  background: none;
-  border: 0;
-  font-size: 15px;
-  padding: 0;
-}
-
-.aufgabe-neu::placeholder {
-  color: var(--meta);
 }
 
 .weltknopf {
@@ -2366,8 +2343,7 @@ details.diagnose > summary {
   /* Unter 16 px vergrößert iOS beim Antippen die ganze Seite. */
   select,
   input[type='date'],
-  input[type='time'],
-  .aufgabe-neu {
+  input[type='time'] {
     font-size: 16px;
     min-height: 40px;
   }

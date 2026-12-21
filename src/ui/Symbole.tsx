@@ -82,13 +82,6 @@ export const Haken = () => (
   </Symbol>
 );
 
-export const KaestchenSymbol = () => (
-  <Symbol groesse={16}>
-    <rect x="4" y="4" width="16" height="16" rx="4" />
-    <path d="m8.5 12.3 2.5 2.5 4.5-5" />
-  </Symbol>
-);
-
 export const Uhr = () => (
   <Symbol groesse={16}>
     <circle cx="12" cy="12" r="8.5" />

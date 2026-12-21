@@ -1,6 +1,6 @@
 /**
  * Priorität und Stand einer Aufgabe: Knöpfe unter der Aufgabe (ein Tipp schaltet weiter)
- * und eine kurze Anzeige für die To-do-Box und die Sammelansicht.
+ * und eine kurze Anzeige für Startseite, Dashboard und Sammelansicht.
  */
 import { setzePrioritaet, setzeStand } from '../db/aktionen';
 import { naechsterStand, naechstePrioritaet } from '../logik/aufgaben';
@@ -54,7 +54,7 @@ export function PrioStandKnoepfe({ id, aufgabe }: { id: string; aufgabe: Aufgabe
   );
 }
 
-/** Kurze Anzeige in der To-do-Box, der Sammelansicht und an zugeklappten Notizen: Flagge mit Wort und „in Arbeit“. */
+/** Kurze Anzeige auf Startseite, Dashboard, in der Sammelansicht und an zugeklappten Notizen: Flagge mit Wort und „in Arbeit“. */
 export function PrioStandHinweis({ aufgabe }: { aufgabe: Aufgabe }) {
   const p = aufgabe.prioritaet;
   return (

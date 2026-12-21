@@ -39,10 +39,6 @@ export function neueId(zeit: number = Date.now()): string {
   return zeitTeil + letzterZufall.map((z) => ALPHABET[z]).join('');
 }
 
-export function istUlid(wert: string): boolean {
-  return /^[0-9A-HJKMNP-TV-Z]{26}$/.test(wert);
-}
-
 /**
  * Macht aus einem Text immer dieselbe ID (26 gültige Zeichen).
  * Gebraucht für Absätze, die jemand von Hand in Drive geschrieben hat: Sie haben
